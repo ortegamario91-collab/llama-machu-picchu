@@ -67,7 +67,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       pointer-events: none;
       z-index: 10;
       flex-wrap: wrap;
@@ -75,23 +75,23 @@
 
     .hud-group {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
       align-items: center;
     }
 
     .hud-pill {
-      background: rgba(16, 22, 31, 0.78);
+      background: rgba(16, 22, 31, 0.82);
       backdrop-filter: blur(6px);
       border: 1px solid rgba(255, 255, 255, 0.16);
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       letter-spacing: 0.3px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     }
 
@@ -102,17 +102,17 @@
 
     .hud-controls {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       pointer-events: auto;
       flex-wrap: wrap;
     }
 
     .icon-btn {
-      background: rgba(16, 22, 31, 0.82);
+      background: rgba(16, 22, 31, 0.85);
       color: var(--text-light);
       border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 6px 11px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
@@ -124,32 +124,44 @@
       transform: translateY(-1px);
     }
 
-    .jump-mobile-btn {
+    .action-buttons {
       position: absolute;
       bottom: 16px;
-      right: 18px;
+      right: 16px;
+      left: 16px;
       z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .action-btn {
+      pointer-events: auto;
+      border-radius: 16px;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      transition: transform 0.08s ease;
+    }
+
+    .action-btn:active {
+      transform: scale(0.95);
+    }
+
+    .throw-btn {
+      background: linear-gradient(180deg, #51cf66 0%, #2b8a3e 100%);
+      color: #ffffff;
+      border: 2px solid #d3f9d8;
+    }
+
+    .jump-btn {
       background: linear-gradient(180deg, #ffd05b 0%, #e09b16 100%);
       color: #1c1404;
       border: 2px solid #fff3c4;
-      border-radius: 16px;
-      padding: 12px 22px;
-      font-size: 15px;
-      font-weight: 900;
-      letter-spacing: 0.6px;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-      display: none;
-    }
-
-    .jump-mobile-btn:active {
-      transform: scale(0.96);
-    }
-
-    @media (hover: none) and (pointer: coarse) {
-      .jump-mobile-btn {
-        display: block;
-      }
     }
 
     .overlay {
@@ -490,6 +502,7 @@
         <div class="hud-pill">Jinete: <span class="val" id="hudPlayer">Riabel</span></div>
         <div class="hud-pill">Puntos: <span class="val" id="hudScore">0</span></div>
         <div class="hud-pill">Récord: <span class="val" id="hudBest">0</span></div>
+        <div class="hud-pill">Choclos: <span class="val" id="hudAmmo">5</span></div>
         <div class="hud-pill">Machu Picchu: <span class="val" id="hudDist">0 / 1500 m</span></div>
       </div>
       <div class="hud-controls">
@@ -500,15 +513,19 @@
     </div>
 
     <canvas id="gameCanvas" width="980" height="620"></canvas>
-    <button class="jump-mobile-btn" id="btnMobileJump" type="button">SALTAR</button>
+
+    <div class="action-buttons">
+      <button class="action-btn throw-btn" id="btnThrowCorn" type="button">LANZAR CHOCLO (E)</button>
+      <button class="action-btn jump-btn" id="btnMobileJump" type="button">SALTAR</button>
+    </div>
 
     <div class="overlay" id="startOverlay">
       <div class="card">
         <div class="badge">Aventura en los Andes</div>
         <h1>Riabel y la Llama a Machu Picchu</h1>
         <p>
-          Ayuda a <strong>Riabel</strong> a cabalgar su llama al ritmo de quena y charango hasta llegar a
-          <strong>Machu Picchu</strong>.
+          Cabalga con <strong>Riabel</strong> hacia las montañas sagradas de piedra y oro de
+          <strong>Machu Picchu</strong>, esquiva camiones andinos y lanza choclos para derribar obstáculos.
         </p>
 
         <div class="name-box">
@@ -521,7 +538,7 @@
           <div class="gh-grid">
             <div class="gh-field">
               <label for="ghOwner">Usuario / Dueño GitHub</label>
-              <input id="ghOwner" type="text" placeholder="ej. riabel" />
+              <input id="ghOwner" type="text" placeholder="ej. ortegamario91-collab" />
             </div>
             <div class="gh-field">
               <label for="ghRepo">Repositorio</label>
@@ -550,19 +567,19 @@
         <div class="controls-hint">
           <div class="hint-item">
             <strong>Saltar / Doble salto</strong>
-            Espacio, Flecha Arriba, W o clic/toque
+            Espacio, Flecha Arriba, W o clic
+          </div>
+          <div class="hint-item">
+            <strong>Poder: Lanzar choclo</strong>
+            Tecla E, Enter o botón verde (+100 pts por derribo)
           </div>
           <div class="hint-item">
             <strong>Agacharse / Caída rápida</strong>
-            Flecha Abajo o S (baja rápido en el aire)
+            Flecha Abajo o S
           </div>
           <div class="hint-item">
-            <strong>Meta del recorrido</strong>
-            1,500 m hasta el santuario inca
-          </div>
-          <div class="hint-item">
-            <strong>Banda sonora</strong>
-            Flauta cusqueña y charango en vivo
+            <strong>Recargar choclos</strong>
+            Cada choclo recogido da +150 pts y +2 disparos
           </div>
         </div>
 
@@ -627,11 +644,13 @@
       const hudPlayer = document.getElementById('hudPlayer');
       const hudScore = document.getElementById('hudScore');
       const hudBest = document.getElementById('hudBest');
+      const hudAmmo = document.getElementById('hudAmmo');
       const hudDist = document.getElementById('hudDist');
       const btnMusic = document.getElementById('btnMusic');
       const btnSound = document.getElementById('btnSound');
       const btnRestart = document.getElementById('btnRestart');
       const btnMobileJump = document.getElementById('btnMobileJump');
+      const btnThrowCorn = document.getElementById('btnThrowCorn');
 
       const startOverlay = document.getElementById('startOverlay');
       const endOverlay = document.getElementById('endOverlay');
@@ -675,7 +694,6 @@
       let musicTimer = null;
       let stepIndex = 0;
 
-      // Escala pentatónica andina en Sol mayor / Mi menor (Hz)
       const FLUTE_MELODY = [
         392.00, 440.00, 587.33, 659.25, 783.99, 659.25, 587.33, 440.00,
         392.00, 587.33, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33,
@@ -808,6 +826,17 @@
           playTone(340, 0.12, 'sine', 0.09, 0);
           playTone(520, 0.13, 'sine', 0.07, 0.04);
         }
+      }
+
+      function sfxThrow() {
+        playTone(620, 0.08, 'triangle', 0.09, 0);
+        playTone(920, 0.1, 'sine', 0.08, 0.03);
+      }
+
+      function sfxSmash() {
+        playTone(260, 0.1, 'square', 0.09, 0);
+        playTone(440, 0.12, 'triangle', 0.09, 0.04);
+        playTone(660, 0.14, 'triangle', 0.09, 0.08);
       }
 
       function sfxCollect(isSun = false) {
@@ -1039,10 +1068,12 @@
       let distanceMeters = 0;
       let score = 0;
       let bonusPoints = 0;
+      let cornAmmo = 5;
       let spawnTimer = 1.05;
       let collectibleTimer = 1.4;
       let lastTime = 0;
       let currentRunRecorded = false;
+      let throwAnimTimer = 0;
 
       const rider = {
         x: 155,
@@ -1059,12 +1090,13 @@
 
       let obstacles = [];
       let collectibles = [];
+      let projectiles = [];
       let particles = [];
 
       const clouds = [
-        { x: 140, y: 86, scale: 0.9, spd: 18 },
-        { x: 470, y: 66, scale: 1.15, spd: 14 },
-        { x: 790, y: 100, scale: 0.8, spd: 22 }
+        { x: 140, y: 76, scale: 0.9, spd: 18 },
+        { x: 470, y: 58, scale: 1.15, spd: 14 },
+        { x: 790, y: 88, scale: 0.8, spd: 22 }
       ];
 
       function resetGame(startImmediately = false) {
@@ -1075,9 +1107,11 @@
         distanceMeters = 0;
         score = 0;
         bonusPoints = 0;
+        cornAmmo = 5;
         spawnTimer = 1.05;
         collectibleTimer = 1.35;
         currentRunRecorded = false;
+        throwAnimTimer = 0;
 
         rider.y = GROUND_Y;
         rider.vy = 0;
@@ -1088,6 +1122,7 @@
 
         obstacles = [];
         collectibles = [];
+        projectiles = [];
         particles = [];
 
         startOverlay.classList.add('hidden');
@@ -1103,18 +1138,19 @@
       function updateHud() {
         hudPlayer.textContent = getCurrentPlayerName();
         hudScore.textContent = Math.floor(score).toLocaleString('es-ES');
+        hudAmmo.textContent = cornAmmo;
         hudDist.textContent = `${Math.min(GOAL_METERS, Math.floor(distanceMeters))} / ${GOAL_METERS} m`;
       }
 
       function spawnDust(x, y, count = 7, color = '#d8b484') {
         for (let i = 0; i < count; i++) {
           particles.push({
-            x: x + (Math.random() - 0.5) * 24,
-            y: y - Math.random() * 8,
-            vx: -60 - Math.random() * 110,
-            vy: -30 - Math.random() * 110,
-            size: 3 + Math.random() * 4.5,
-            alpha: 0.9,
+            x: x + (Math.random() - 0.5) * 28,
+            y: y - Math.random() * 14,
+            vx: (Math.random() - 0.5) * 220,
+            vy: -40 - Math.random() * 160,
+            size: 3 + Math.random() * 5,
+            alpha: 1,
             color
           });
         }
@@ -1143,6 +1179,29 @@
         }
       }
 
+      function throwCornPower() {
+        if (musicEnabled && !musicTimer) startAndeanMusic();
+        if (state !== 'playing') return;
+        if (cornAmmo <= 0) return;
+
+        cornAmmo -= 1;
+        throwAnimTimer = 0.25;
+        sfxThrow();
+
+        const duckOffset = rider.ducking && rider.grounded ? 14 : 0;
+        projectiles.push({
+          x: rider.x + 26,
+          y: rider.y - 62 + duckOffset,
+          vx: speed + 460,
+          vy: -45,
+          rot: 0,
+          r: 14
+        });
+
+        spawnDust(rider.x + 24, rider.y - 62 + duckOffset, 5, '#ffd43b');
+        updateHud();
+      }
+
       function setDuck(isDucking) {
         if (state !== 'playing') return;
         rider.ducking = isDucking;
@@ -1153,21 +1212,33 @@
 
       function spawnObstacle() {
         const roll = Math.random();
-        if (roll < 0.34) {
+        if (roll < 0.27) {
           obstacles.push({
             type: 'rock',
-            x: canvas.width + 40,
+            x: canvas.width + 45,
             y: GROUND_Y,
-            w: 44,
-            h: 36
+            w: 46,
+            h: 38
           });
-        } else if (roll < 0.68) {
+        } else if (roll < 0.52) {
           obstacles.push({
             type: 'cactus',
-            x: canvas.width + 40,
+            x: canvas.width + 45,
             y: GROUND_Y,
             w: 36,
             h: 54
+          });
+        } else if (roll < 0.78) {
+          const truckColors = ['#e03131', '#1971c2', '#f08c00', '#2f9e44'];
+          obstacles.push({
+            type: 'truck',
+            x: canvas.width + 75,
+            y: GROUND_Y,
+            w: 96,
+            h: 54,
+            extraSpeed: 75 + Math.random() * 55,
+            wheelPhase: 0,
+            color: truckColors[Math.floor(Math.random() * truckColors.length)]
           });
         } else {
           const highAltitude = Math.random() < 0.5;
@@ -1183,7 +1254,7 @@
       }
 
       function spawnCollectible() {
-        const isSun = Math.random() < 0.28;
+        const isSun = Math.random() < 0.25;
         const laneRoll = Math.random();
         let yPos = GROUND_Y - 34;
         if (laneRoll < 0.45) yPos = GROUND_Y - 95;
@@ -1208,13 +1279,13 @@
           sfxVictory();
           endBadge.textContent = '¡Santuario alcanzado!';
           endTitle.textContent = '¡Llegaron a Machu Picchu!';
-          endSubtitle.textContent = `${getCurrentPlayerName()} y su llama completaron los ${GOAL_METERS} m con +500 pts extra.`;
+          endSubtitle.textContent = `${getCurrentPlayerName()} y su llama llegaron a las montañas sagradas de piedra y oro (+500 pts).`;
         } else {
           sfxHit();
           spawnDust(rider.x + 15, rider.y - 20, 16, '#ff7b54');
           endBadge.textContent = 'Fin del recorrido';
           endTitle.textContent = '¡La llama tropezó!';
-          endSubtitle.textContent = `Aún falta camino para llegar a Machu Picchu. ¡Inténtalo de nuevo, ${getCurrentPlayerName()}!`;
+          endSubtitle.textContent = `Aún falta camino hacia Machu Picchu. ¡Usa los choclos (E) para abrir paso, ${getCurrentPlayerName()}!`;
         }
 
         if (!currentRunRecorded) {
@@ -1240,6 +1311,17 @@
         };
       }
 
+      function getObstacleHitbox(obs) {
+        const padX = 7;
+        const padY = 6;
+        return {
+          x: obs.x - obs.w * 0.5 + padX,
+          y: obs.type === 'condor' ? obs.y - obs.h * 0.5 + padY : obs.y - obs.h + padY,
+          w: Math.max(12, obs.w - padX * 2),
+          h: Math.max(12, obs.h - padY * 2)
+        };
+      }
+
       function rectsOverlap(a, b) {
         return (
           a.x < b.x + b.w &&
@@ -1250,11 +1332,13 @@
       }
 
       function update(dt) {
+        if (throwAnimTimer > 0) throwAnimTimer = Math.max(0, throwAnimTimer - dt);
+
         for (const c of clouds) {
           c.x -= (c.spd + (state === 'playing' ? speed * 0.06 : 0)) * dt;
           if (c.x < -120) {
             c.x = canvas.width + 120;
-            c.y = 55 + Math.random() * 65;
+            c.y = 50 + Math.random() * 55;
           }
         }
 
@@ -1302,43 +1386,79 @@
         spawnTimer -= dt;
         if (spawnTimer <= 0) {
           spawnObstacle();
-          const minGap = Math.max(0.72, 1.35 - progressRatio * 0.45);
-          const maxGap = Math.max(1.25, 2.05 - progressRatio * 0.55);
+          const minGap = Math.max(0.85, 1.45 - progressRatio * 0.45);
+          const maxGap = Math.max(1.35, 2.15 - progressRatio * 0.55);
           spawnTimer = minGap + Math.random() * (maxGap - minGap);
         }
 
         collectibleTimer -= dt;
         if (collectibleTimer <= 0) {
           spawnCollectible();
-          collectibleTimer = 1.15 + Math.random() * 1.1;
+          collectibleTimer = 1.1 + Math.random() * 1.05;
+        }
+
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const obs = obstacles[i];
+          const extra = obs.type === 'truck' ? obs.extraSpeed : 0;
+          obs.x -= (speed + extra) * dt;
+          if (obs.type === 'truck') {
+            obs.wheelPhase += dt * 18;
+          }
+          if (obs.type === 'condor') {
+            obs.wingPhase += dt * 11;
+            obs.y += Math.sin(obs.wingPhase * 0.5) * 28 * dt;
+          }
+          if (obs.x < -120) {
+            obstacles.splice(i, 1);
+          }
+        }
+
+        // Proyectiles de choclo
+        for (let pIdx = projectiles.length - 1; pIdx >= 0; pIdx--) {
+          const proj = projectiles[pIdx];
+          proj.x += proj.vx * dt;
+          proj.y += proj.vy * dt;
+          proj.vy += 260 * dt;
+          proj.rot += dt * 14;
+
+          let hitSomething = false;
+          const projBox = {
+            x: proj.x - proj.r,
+            y: proj.y - proj.r,
+            w: proj.r * 2,
+            h: proj.r * 2
+          };
+
+          for (let oIdx = obstacles.length - 1; oIdx >= 0; oIdx--) {
+            const obs = obstacles[oIdx];
+            const obsBox = getObstacleHitbox(obs);
+            if (rectsOverlap(projBox, obsBox)) {
+              sfxSmash();
+              bonusPoints += 100;
+              score += 100;
+              const explosionColor = obs.type === 'truck' ? obs.color : '#ffd43b';
+              spawnDust(obs.x, obs.y - obs.h * 0.4, 18, explosionColor);
+              spawnDust(obs.x, obs.y - obs.h * 0.4, 10, '#ffffff');
+              obstacles.splice(oIdx, 1);
+              hitSomething = true;
+              break;
+            }
+          }
+
+          if (hitSomething || proj.x > canvas.width + 60 || proj.y > GROUND_Y + 10) {
+            projectiles.splice(pIdx, 1);
+          }
         }
 
         const hb = getRiderHitbox();
 
         for (let i = obstacles.length - 1; i >= 0; i--) {
           const obs = obstacles[i];
-          obs.x -= speed * dt;
-          if (obs.type === 'condor') {
-            obs.wingPhase += dt * 11;
-            obs.y += Math.sin(obs.wingPhase * 0.5) * 28 * dt;
-          }
-
-          const padX = 7;
-          const padY = 6;
-          const obsBox = {
-            x: obs.x - obs.w * 0.5 + padX,
-            y: obs.type === 'condor' ? obs.y - obs.h * 0.5 + padY : obs.y - obs.h + padY,
-            w: Math.max(12, obs.w - padX * 2),
-            h: Math.max(12, obs.h - padY * 2)
-          };
+          const obsBox = getObstacleHitbox(obs);
 
           if (rectsOverlap(hb, obsBox)) {
             triggerEnd(false);
             return;
-          }
-
-          if (obs.x < -90) {
-            obstacles.splice(i, 1);
           }
         }
 
@@ -1357,8 +1477,11 @@
             const pts = col.type === 'sun' ? 300 : 150;
             bonusPoints += pts;
             score += pts;
+            if (col.type === 'corn') {
+              cornAmmo = Math.min(15, cornAmmo + 2);
+            }
             sfxCollect(col.type === 'sun');
-            spawnDust(col.x, drawY, 9, col.type === 'sun' ? '#ffd54f' : '#ffe082');
+            spawnDust(col.x, drawY, 9, col.type === 'sun' ? '#ffd54f' : '#51cf66');
             collectibles.splice(i, 1);
             continue;
           }
@@ -1371,18 +1494,154 @@
         updateHud();
       }
 
+      function drawMachuPicchuHorizon(progress) {
+        // Escala gradual conforme avanzamos: siempre visible a lo lejos y creciendo al acercarnos
+        const scale = 0.58 + progress * 0.72;
+        const baseX = canvas.width - 210 - progress * 70;
+        const baseY = GROUND_Y;
+
+        ctx.save();
+        ctx.translate(baseX, baseY);
+        ctx.scale(scale, scale);
+
+        // Resplandor dorado sagrado detrás de las montañas de Machu Picchu
+        const aura = ctx.createRadialGradient(0, -180, 15, 0, -180, 220);
+        aura.addColorStop(0, 'rgba(255, 224, 102, 0.55)');
+        aura.addColorStop(0.55, 'rgba(255, 192, 61, 0.18)');
+        aura.addColorStop(1, 'rgba(255, 192, 61, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, -180, 220, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Montaña trasera Machu Picchu
+        ctx.fillStyle = '#2b6cb0';
+        ctx.beginPath();
+        ctx.moveTo(-250, 0);
+        ctx.lineTo(-110, -210);
+        ctx.lineTo(35, -125);
+        ctx.lineTo(190, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Pico icónico Huayna Picchu (empinado a la derecha)
+        ctx.fillStyle = '#2f9e44';
+        ctx.beginPath();
+        ctx.moveTo(-40, 0);
+        ctx.lineTo(55, -245);
+        ctx.lineTo(95, -238);
+        ctx.lineTo(185, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Ladera verde frontal donde descansan las ruinas incas
+        ctx.fillStyle = '#37b24d';
+        ctx.beginPath();
+        ctx.moveTo(-210, 0);
+        ctx.lineTo(-95, -145);
+        ctx.lineTo(45, -135);
+        ctx.lineTo(150, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Vetas de oro brillando en la montaña
+        ctx.strokeStyle = '#ffd43b';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(48, -210);
+        ctx.lineTo(66, -175);
+        ctx.lineTo(54, -145);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(-90, -120);
+        ctx.lineTo(-72, -95);
+        ctx.stroke();
+
+        // Andenes (terrazas agrícolas incas escalonadas de piedra)
+        for (let t = 0; t < 5; t++) {
+          const ty = -42 - t * 17;
+          const tw = 155 - t * 18;
+          const tx = -95 + t * 8;
+
+          // Muro de piedra inca
+          ctx.fillStyle = '#adb5bd';
+          ctx.fillRect(tx, ty, tw, 11);
+
+          // Franja de césped sobre el andén
+          ctx.fillStyle = '#69db7c';
+          ctx.fillRect(tx, ty - 4, tw, 4);
+
+          // Bloques de piedra individuales
+          ctx.strokeStyle = '#495057';
+          ctx.lineWidth = 1.2;
+          for (let bx = tx + 12; bx < tx + tw - 8; bx += 14) {
+            ctx.beginPath();
+            ctx.moveTo(bx, ty);
+            ctx.lineTo(bx, ty + 11);
+            ctx.stroke();
+          }
+        }
+
+        // Recintos de piedra inca y templos en la cima
+        const drawIncaTemple = (x, y, w, h, hasGoldRoof = false) => {
+          // Paredes trapezoidales de piedra clara
+          ctx.fillStyle = '#dee2e6';
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + 3, y - h);
+          ctx.lineTo(x + w - 3, y - h);
+          ctx.lineTo(x + w, y);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = '#495057';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+
+          // Techo inclinado (dorado o de paja andina)
+          ctx.fillStyle = hasGoldRoof ? '#fcc419' : '#d9a05b';
+          ctx.beginPath();
+          ctx.moveTo(x - 3, y - h);
+          ctx.lineTo(x + w * 0.5, y - h - 10);
+          ctx.lineTo(x + w + 3, y - h);
+          ctx.closePath();
+          ctx.fill();
+
+          // Puerta trapezoidal inca
+          ctx.fillStyle = '#212529';
+          ctx.fillRect(x + w * 0.4, y - h * 0.55, w * 0.2, h * 0.55);
+        };
+
+        drawIncaTemple(-82, -126, 36, 18, true);
+        drawIncaTemple(-38, -128, 42, 20, true);
+        drawIncaTemple(12, -124, 34, 17, false);
+
+        // Intihuatana / Altar del Sol de oro en lo alto
+        ctx.fillStyle = '#ffd43b';
+        ctx.beginPath();
+        ctx.arc(-18, -158, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fff3bf';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
       function drawBackground() {
         const skyGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-        skyGrad.addColorStop(0, '#1d4e89');
-        skyGrad.addColorStop(0.55, '#4ea8de');
-        skyGrad.addColorStop(1, '#bde0fe');
+        skyGrad.addColorStop(0, '#184e77');
+        skyGrad.addColorStop(0.55, '#3a86ff');
+        skyGrad.addColorStop(1, '#caf0f8');
         ctx.fillStyle = skyGrad;
         ctx.fillRect(0, 0, canvas.width, GROUND_Y);
 
+        // Sol Inca (Inti)
         ctx.save();
         ctx.fillStyle = '#ffd166';
         ctx.beginPath();
-        ctx.arc(840, 98, 34, 0, Math.PI * 2);
+        ctx.arc(855, 92, 32, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
@@ -1399,75 +1658,57 @@
           ctx.restore();
         }
 
-        const parallaxFar = (distanceMeters * 6) % 480;
-        ctx.fillStyle = '#5c7cfa';
+        // Cordilleras lejanas nevadas
+        const parallaxFar = (distanceMeters * 5) % 480;
+        ctx.fillStyle = '#4c6ef5';
         for (let i = -1; i < 4; i++) {
           const baseX = i * 480 - parallaxFar;
           ctx.beginPath();
           ctx.moveTo(baseX, GROUND_Y);
-          ctx.lineTo(baseX + 160, 240);
+          ctx.lineTo(baseX + 160, 245);
           ctx.lineTo(baseX + 330, GROUND_Y);
           ctx.closePath();
           ctx.fill();
 
           ctx.fillStyle = '#f8f9fa';
           ctx.beginPath();
-          ctx.moveTo(baseX + 160, 240);
-          ctx.lineTo(baseX + 124, 306);
-          ctx.lineTo(baseX + 196, 306);
+          ctx.moveTo(baseX + 160, 245);
+          ctx.lineTo(baseX + 124, 308);
+          ctx.lineTo(baseX + 196, 308);
           ctx.closePath();
           ctx.fill();
-          ctx.fillStyle = '#5c7cfa';
+          ctx.fillStyle = '#4c6ef5';
         }
 
+        // Machu Picchu a lo lejos (montañas con piedras incas y oro)
+        const progress = Math.min(1, distanceMeters / GOAL_METERS);
+        drawMachuPicchuHorizon(progress);
+
+        // Colinas verdes intermedias
         const parallaxMid = (distanceMeters * 14) % 320;
         ctx.fillStyle = '#2b8a3e';
         for (let i = -1; i < 5; i++) {
           const baseX = i * 320 - parallaxMid;
           ctx.beginPath();
           ctx.moveTo(baseX, GROUND_Y);
-          ctx.lineTo(baseX + 110, 340);
+          ctx.lineTo(baseX + 110, 368);
           ctx.lineTo(baseX + 240, GROUND_Y);
           ctx.closePath();
           ctx.fill();
         }
 
-        const progress = Math.min(1, distanceMeters / GOAL_METERS);
-        if (progress > 0.68) {
-          const shrineX = canvas.width - ((progress - 0.68) / 0.32) * 320;
-          drawMachuPicchuSilhouette(shrineX, GROUND_Y - 12);
-        }
-
+        // Camino de tierra y piedra inca
         ctx.fillStyle = '#8d5b2c';
         ctx.fillRect(0, GROUND_Y, canvas.width, canvas.height - GROUND_Y);
 
         ctx.fillStyle = '#37b24d';
-        ctx.fillRect(0, GROUND_Y, canvas.width, 14);
+        ctx.fillRect(0, GROUND_Y, canvas.width, 13);
 
         const stripeOffset = (distanceMeters * 28) % 64;
-        ctx.fillStyle = '#6c431d';
+        ctx.fillStyle = '#adb5bd';
         for (let x = -stripeOffset; x < canvas.width + 64; x += 64) {
-          ctx.fillRect(x, GROUND_Y + 24, 34, 7);
+          ctx.fillRect(x, GROUND_Y + 22, 38, 9);
         }
-      }
-
-      function drawMachuPicchuSilhouette(x, y) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.fillStyle = '#2f9e44';
-        ctx.beginPath();
-        ctx.moveTo(-60, 12);
-        ctx.lineTo(30, -95);
-        ctx.lineTo(130, -55);
-        ctx.lineTo(220, 12);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#495057';
-        ctx.fillRect(-10, -48, 42, 14);
-        ctx.fillRect(4, -62, 26, 14);
-        ctx.fillRect(52, -38, 48, 12);
-        ctx.restore();
       }
 
       function drawRiderAndLlama() {
@@ -1483,6 +1724,7 @@
         ctx.ellipse(0, 4, 34, 7, 0, 0, Math.PI * 2);
         ctx.fill();
 
+        // Patas de la llama
         ctx.strokeStyle = '#d9b382';
         ctx.lineWidth = 7;
         ctx.lineCap = 'round';
@@ -1497,16 +1739,19 @@
         ctx.lineTo(14 + legSwing, -2);
         ctx.stroke();
 
+        // Cuerpo de la llama
         ctx.fillStyle = '#f3d5b5';
         ctx.beginPath();
         ctx.ellipse(0, -30, 26, 15, 0, 0, Math.PI * 2);
         ctx.fill();
 
+        // Manta andina
         ctx.fillStyle = '#d93829';
         ctx.fillRect(-16, -42, 32, 11);
         ctx.fillStyle = '#f5b935';
         ctx.fillRect(-16, -34, 32, 3);
 
+        // Cuello y cabeza de la llama
         ctx.fillStyle = '#f3d5b5';
         ctx.beginPath();
         ctx.roundRect(12, -62, 14, 34, 7);
@@ -1516,19 +1761,23 @@
         ctx.roundRect(14, -68, 22, 14, 6);
         ctx.fill();
 
+        // Orejas
         ctx.beginPath();
         ctx.ellipse(18, -73, 3.5, 8, -0.25, 0, Math.PI * 2);
         ctx.ellipse(25, -73, 3.5, 8, 0.2, 0, Math.PI * 2);
         ctx.fill();
 
+        // Ojo de la llama
         ctx.fillStyle = '#1b1b1b';
         ctx.beginPath();
         ctx.arc(29, -62, 2.3, 0, Math.PI * 2);
         ctx.fill();
 
+        // Riabel montando
         ctx.save();
         ctx.translate(-2, -42 + duckOffset);
 
+        // Poncho de Riabel
         ctx.fillStyle = '#e63946';
         ctx.beginPath();
         ctx.moveTo(-13, 2);
@@ -1541,16 +1790,29 @@
         ctx.lineWidth = 2;
         ctx.stroke();
 
+        // Brazo lanzando choclo cuando activa el poder
+        if (throwAnimTimer > 0) {
+          ctx.strokeStyle = '#e0ac69';
+          ctx.lineWidth = 4.5;
+          ctx.beginPath();
+          ctx.moveTo(4, -18);
+          ctx.lineTo(24, -22);
+          ctx.stroke();
+        }
+
+        // Cabeza de Riabel
         ctx.fillStyle = '#e0ac69';
         ctx.beginPath();
         ctx.arc(1, -30, 8.5, 0, Math.PI * 2);
         ctx.fill();
 
+        // Cabello de Riabel
         ctx.fillStyle = '#2b1d14';
         ctx.beginPath();
         ctx.arc(0, -32, 8.8, Math.PI * 0.9, Math.PI * 2.1);
         ctx.fill();
 
+        // Ojo de Riabel
         ctx.fillStyle = '#141414';
         ctx.beginPath();
         ctx.arc(4, -30, 1.8, 0, Math.PI * 2);
@@ -1567,13 +1829,16 @@
             ctx.translate(obs.x, obs.y);
             ctx.fillStyle = '#6c757d';
             ctx.beginPath();
-            ctx.moveTo(-22, 0);
-            ctx.lineTo(-14, -28);
-            ctx.lineTo(6, -35);
-            ctx.lineTo(22, -16);
-            ctx.lineTo(20, 0);
+            ctx.moveTo(-23, 0);
+            ctx.lineTo(-14, -30);
+            ctx.lineTo(6, -37);
+            ctx.lineTo(23, -16);
+            ctx.lineTo(21, 0);
             ctx.closePath();
             ctx.fill();
+            ctx.strokeStyle = '#343a40';
+            ctx.lineWidth = 2;
+            ctx.stroke();
           } else if (obs.type === 'cactus') {
             ctx.translate(obs.x, obs.y);
             ctx.fillStyle = '#2f9e44';
@@ -1582,6 +1847,51 @@
             ctx.roundRect(-17, -36, 12, 8, 4);
             ctx.roundRect(5, -28, 12, 8, 4);
             ctx.fill();
+          } else if (obs.type === 'truck') {
+            ctx.translate(obs.x, obs.y);
+            // Caja trasera de carga del camión
+            ctx.fillStyle = obs.color;
+            ctx.beginPath();
+            ctx.roundRect(-16, -50, 62, 36, 5);
+            ctx.fill();
+
+            // Franja decorativa andina en la caja
+            ctx.fillStyle = '#ffd43b';
+            ctx.fillRect(-14, -36, 58, 6);
+
+            // Cabina delantera (mirando a la izquierda)
+            ctx.fillStyle = '#f8f9fa';
+            ctx.beginPath();
+            ctx.roundRect(-46, -40, 32, 26, 5);
+            ctx.fill();
+
+            // Parabrisas
+            ctx.fillStyle = '#339af0';
+            ctx.beginPath();
+            ctx.roundRect(-42, -36, 16, 13, 3);
+            ctx.fill();
+
+            // Parachoques y faro delantero
+            ctx.fillStyle = '#495057';
+            ctx.fillRect(-48, -18, 94, 6);
+            ctx.fillStyle = '#ffe066';
+            ctx.beginPath();
+            ctx.arc(-47, -23, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ruedas girando
+            const wheelPositions = [-28, 12, 32];
+            for (const wx of wheelPositions) {
+              ctx.fillStyle = '#212529';
+              ctx.beginPath();
+              ctx.arc(wx, -10, 10, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.fillStyle = '#adb5bd';
+              ctx.beginPath();
+              ctx.arc(wx, -10, 4.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
           } else if (obs.type === 'condor') {
             ctx.translate(obs.x, obs.y);
             const flap = Math.sin(obs.wingPhase) * 12;
@@ -1599,6 +1909,34 @@
             ctx.arc(-8, 1, 5, 0, Math.PI * 2);
             ctx.fill();
           }
+          ctx.restore();
+        }
+      }
+
+      function drawProjectiles() {
+        for (const proj of projectiles) {
+          ctx.save();
+          ctx.translate(proj.x, proj.y);
+          ctx.rotate(proj.rot);
+
+          // Aura energética dorada del súper choclo
+          ctx.fillStyle = 'rgba(255, 212, 59, 0.35)';
+          ctx.beginPath();
+          ctx.arc(0, 0, 18, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Mazorca de choclo lanzada
+          ctx.fillStyle = '#ffd43b';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 13, 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#37b24d';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(-2, 3, 10, 0.3, 2.3);
+          ctx.stroke();
+
           ctx.restore();
         }
       }
@@ -1654,6 +1992,7 @@
         drawBackground();
         drawCollectibles();
         drawObstacles();
+        drawProjectiles();
         drawRiderAndLlama();
         drawParticles();
       }
@@ -1679,6 +2018,9 @@
         } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
           e.preventDefault();
           setDuck(true);
+        } else if (e.code === 'KeyE' || e.code === 'Enter') {
+          e.preventDefault();
+          throwCornPower();
         }
       });
 
@@ -1695,6 +2037,11 @@
       btnMobileJump.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
         jump();
+      });
+
+      btnThrowCorn.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        throwCornPower();
       });
 
       btnMusic.addEventListener('click', (e) => {

@@ -708,7 +708,6 @@
         [293.66, 392.00, 493.88, 587.33]
       ];
 
-      // Melodía triunfal inspirada en la grabación (ascenso brillante y cadencia heroica)
       const VICTORY_FANFARE = [
         { f: 523.25, d: 0.14, t: 0.00 },
         { f: 659.25, d: 0.14, t: 0.14 },
@@ -840,7 +839,6 @@
         const now = ctxAudio.currentTime;
 
         VICTORY_FANFARE.forEach(({ f, d, t }) => {
-          // Capa principal brillante (tipo flauta/viento andino limpio)
           const lead = ctxAudio.createOscillator();
           const leadGain = ctxAudio.createGain();
           lead.type = 'triangle';
@@ -853,7 +851,6 @@
           lead.start(now + t);
           lead.stop(now + t + d + 0.03);
 
-          // Armónico suave de campana/charango
           const chime = ctxAudio.createOscillator();
           const chimeGain = ctxAudio.createGain();
           chime.type = 'sine';
@@ -1111,7 +1108,6 @@
           .replace(/"/g, '&quot;');
       }
 
-      // 'menu' | 'playing' | 'victory_cutscene' | 'gameover' | 'victory'
       let state = 'menu';
       let speed = 355;
       let distanceMeters = 0;
@@ -1125,7 +1121,6 @@
       let currentRunRecorded = false;
       let throwAnimTimer = 0;
 
-      // Estado de la escena final en la cima de Machu Picchu
       const cutscene = {
         elapsed: 0,
         llamaX: 155,
@@ -1182,7 +1177,6 @@
         currentRunRecorded = false;
         throwAnimTimer = 0;
 
-        rider.x = 155;
         rider.y = GROUND_Y;
         rider.vy = 0;
         rider.grounded = true;
@@ -1228,7 +1222,7 @@
       }
 
       function addPopup(x, y, text, color = '#ffd43b') {
-        floatingPopups.push({ x, y, text, color, alpha: 1, vy: -42 });
+        floatingPopups.push({ x, y, text, color, alpha: 1, vy: -48 });
       }
 
       function startVictoryCutscene() {
@@ -1427,7 +1421,6 @@
       function updateCutscene(dt) {
         cutscene.elapsed += dt;
 
-        // 0.0s - 1.15s: la llama salta en arco hasta la cima de Machu Picchu
         const jumpDuration = 1.15;
         const t = Math.min(1, cutscene.elapsed / jumpDuration);
         const ease = 1 - Math.pow(1 - t, 2);
@@ -1444,7 +1437,6 @@
           cutscene.riabelX = cutscene.llamaTargetX - 68;
           cutscene.riabelY = cutscene.llamaTargetY + 12;
 
-          // Lanzar choclos restantes a la llama (+500 pts cada uno)
           if (remainingCornToReward > 0) {
             cutscene.nextCornTimer -= dt;
             if (cutscene.nextCornTimer <= 0) {
@@ -1475,7 +1467,6 @@
           }
         }
 
-        // Actualizar proyectiles de la escena final
         for (let i = projectiles.length - 1; i >= 0; i--) {
           const proj = projectiles[i];
           proj.x += proj.vx * dt;
@@ -1521,7 +1512,7 @@
         for (let i = floatingPopups.length - 1; i >= 0; i--) {
           const pop = floatingPopups[i];
           pop.y += pop.vy * dt;
-          pop.alpha -= dt * 0.75;
+          pop.alpha -= dt * 0.85;
           if (pop.alpha <= 0) floatingPopups.splice(i, 1);
         }
 
@@ -1608,6 +1599,7 @@
               const explosionColor = obs.type === 'truck' ? obs.color : '#ffd43b';
               spawnDust(obs.x, obs.y - obs.h * 0.4, 18, explosionColor);
               spawnDust(obs.x, obs.y - obs.h * 0.4, 10, '#ffffff');
+              addPopup(obs.x, obs.y - obs.h - 10, '+100', '#ff8787');
               obstacles.splice(oIdx, 1);
               hitSomething = true;
               break;
@@ -1638,12 +1630,20 @@
           const hitR = col.r + 28;
 
           if (dx * dx + dy * dy <= hitR * hitR) {
-            const pts = col.type === 'sun' ? 300 : 150;
-            bonusPoints += pts;
-            score += pts;
-            if (col.type === 'corn') cornAmmo = Math.min(15, cornAmmo + 2);
-            sfxCollect(col.type === 'sun');
-            spawnDust(col.x, drawY, 9, col.type === 'sun' ? '#ffd54f' : '#51cf66');
+            if (col.type === 'sun') {
+              bonusPoints += 300;
+              score += 300;
+              addPopup(col.x, drawY - 12, '+300', '#ffd43b');
+              sfxCollect(true);
+              spawnDust(col.x, drawY, 9, '#ffd54f');
+            } else {
+              bonusPoints += 100;
+              score += 100;
+              cornAmmo = Math.min(15, cornAmmo + 2);
+              addPopup(col.x, drawY - 12, '+100', '#7ee787');
+              sfxCollect(false);
+              spawnDust(col.x, drawY, 9, '#51cf66');
+            }
             collectibles.splice(i, 1);
             continue;
           }
@@ -1841,32 +1841,56 @@
         ctx.restore();
       }
 
-      function drawRiabelOnly(x, y) {
+      function drawRiabelOnly(x, y, mounted = false) {
         ctx.save();
         ctx.translate(x, y);
-        ctx.strokeStyle = '#2b1d14';
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(-4, -14); ctx.lineTo(-5, 0);
-        ctx.moveTo(4, -14); ctx.lineTo(5, 0);
-        ctx.stroke();
 
+        if (!mounted) {
+          ctx.strokeStyle = '#2b1d14';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(-4, -14); ctx.lineTo(-5, 0);
+          ctx.moveTo(4, -14); ctx.lineTo(5, 0);
+          ctx.stroke();
+        }
+
+        // Poncho de Riabel
         ctx.fillStyle = '#e63946';
         ctx.beginPath();
-        ctx.moveTo(-13, -12); ctx.lineTo(0, -38); ctx.lineTo(13, -12);
+        ctx.moveTo(-13, mounted ? 2 : -12);
+        ctx.lineTo(0, mounted ? -24 : -38);
+        ctx.lineTo(13, mounted ? 2 : -12);
         ctx.closePath();
         ctx.fill();
 
+        ctx.strokeStyle = '#ffd166';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Cabeza de Riabel
+        const headY = mounted ? -30 : -44;
         ctx.fillStyle = '#e0ac69';
         ctx.beginPath();
-        ctx.arc(1, -44, 8.5, 0, Math.PI * 2);
+        ctx.arc(1, headY, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cabello de Riabel (mismo estilo del código anterior)
+        ctx.fillStyle = '#2b1d14';
+        ctx.beginPath();
+        ctx.arc(0, headY - 2, 8.8, Math.PI * 0.9, Math.PI * 2.1);
+        ctx.fill();
+
+        // Ojo de Riabel
+        ctx.fillStyle = '#141414';
+        ctx.beginPath();
+        ctx.arc(4, headY, 1.8, 0, Math.PI * 2);
         ctx.fill();
 
         if (throwAnimTimer > 0) {
           ctx.strokeStyle = '#ffd43b';
           ctx.lineWidth = 4;
           ctx.beginPath();
-          ctx.moveTo(6, -28); ctx.lineTo(24, -40);
+          ctx.moveTo(6, headY + 14); ctx.lineTo(24, headY + 4);
           ctx.stroke();
         }
         ctx.restore();
@@ -1902,13 +1926,13 @@
         if (state === 'victory_cutscene') {
           drawLlamaOnly(cutscene.llamaX, cutscene.llamaY);
           if (!cutscene.riabelDisembarked) {
-            drawRiabelOnly(cutscene.llamaX - 2, cutscene.llamaY - 30);
+            drawRiabelOnly(cutscene.llamaX - 2, cutscene.llamaY - 42, true);
           } else {
-            drawRiabelOnly(cutscene.riabelX, cutscene.riabelY);
+            drawRiabelOnly(cutscene.riabelX, cutscene.riabelY, false);
             if (cutscene.speechVisible) {
               drawSpeechBubble(
                 cutscene.riabelX + 35,
-                cutscene.riabelY - 58,
+                cutscene.riabelY - 62,
                 'gracias por traerme sana y salva'
               );
             }
@@ -1917,12 +1941,10 @@
         }
 
         const bob = rider.grounded ? Math.sin(rider.runCycle * 2) * 2.5 : 0;
-        const legSwing = rider.grounded ? Math.sin(rider.runCycle) * 10 : 8;
         const duckOffset = rider.ducking && rider.grounded ? 14 : 0;
 
         drawLlamaOnly(rider.x, rider.y + bob);
-        drawRiabelOnly(rider.x - 2, rider.y + bob - 30 + duckOffset);
-        void legSwing;
+        drawRiabelOnly(rider.x - 2, rider.y + bob - 42 + duckOffset, true);
       }
 
       function drawObstacles() {
@@ -1935,14 +1957,20 @@
             ctx.moveTo(-23, 0); ctx.lineTo(-14, -30); ctx.lineTo(6, -37); ctx.lineTo(23, -16); ctx.lineTo(21, 0);
             ctx.closePath();
             ctx.fill();
+            ctx.strokeStyle = '#343a40';
+            ctx.lineWidth = 2;
+            ctx.stroke();
           } else if (obs.type === 'cactus') {
             ctx.translate(obs.x, obs.y);
             ctx.fillStyle = '#2f9e44';
+            ctx.strokeStyle = '#141923';
+            ctx.lineWidth = 3;
             ctx.beginPath();
             ctx.roundRect(-7, -52, 14, 52, 6);
             ctx.roundRect(-17, -36, 12, 8, 4);
             ctx.roundRect(5, -28, 12, 8, 4);
             ctx.fill();
+            ctx.stroke();
           } else if (obs.type === 'truck') {
             ctx.translate(obs.x, obs.y);
             ctx.fillStyle = obs.color;
@@ -1968,8 +1996,14 @@
             ctx.beginPath();
             ctx.moveTo(0, 0);
             ctx.quadraticCurveTo(-18, -18 + flap, -28, -4 + flap);
-            ctx.quadraticCurveTo(0, 4, 28, -4 - flap);
+            ctx.quadraticCurveTo(-12, 4, 0, 4);
+            ctx.quadraticCurveTo(12, 4, 28, -4 - flap);
             ctx.quadraticCurveTo(18, -18 - flap, 0, 0);
+            ctx.fill();
+
+            ctx.fillStyle = '#f8f9fa';
+            ctx.beginPath();
+            ctx.arc(-8, 1, 5, 0, Math.PI * 2);
             ctx.fill();
           }
           ctx.restore();
@@ -2029,7 +2063,10 @@
           ctx.globalAlpha = Math.max(0, pop.alpha);
           ctx.font = '900 18px system-ui, sans-serif';
           ctx.fillStyle = pop.color;
+          ctx.strokeStyle = '#141923';
+          ctx.lineWidth = 4;
           ctx.textAlign = 'center';
+          ctx.strokeText(pop.text, pop.x, pop.y);
           ctx.fillText(pop.text, pop.x, pop.y);
           ctx.restore();
         }

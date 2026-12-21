@@ -126,26 +126,28 @@
 
     .action-buttons {
       position: absolute;
-      bottom: 16px;
-      right: 16px;
-      left: 16px;
+      bottom: 12px;
+      right: 14px;
+      left: 14px;
       z-index: 10;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       pointer-events: none;
     }
 
     .action-btn {
       pointer-events: auto;
       border-radius: 16px;
-      padding: 11px 18px;
-      font-size: 14px;
+      padding: 10px 16px;
+      font-size: 13.5px;
       font-weight: 900;
       letter-spacing: 0.5px;
       cursor: pointer;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
       transition: transform 0.08s ease;
+      white-space: nowrap;
     }
 
     .action-btn:active {
@@ -162,6 +164,41 @@
       background: linear-gradient(180deg, #ffd05b 0%, #e09b16 100%);
       color: #1c1404;
       border: 2px solid #fff3c4;
+    }
+
+    .controls-reminder {
+      pointer-events: none;
+      background: rgba(16, 22, 31, 0.85);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(245, 185, 53, 0.4);
+      border-radius: 12px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-light);
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .controls-reminder span strong {
+      color: var(--accent-gold);
+    }
+
+    @media (max-width: 720px) {
+      .controls-reminder {
+        font-size: 10.5px;
+        padding: 5px 8px;
+        gap: 6px;
+      }
+      .action-btn {
+        padding: 9px 12px;
+        font-size: 12px;
+      }
     }
 
     .overlay {
@@ -516,6 +553,11 @@
 
     <div class="action-buttons">
       <button class="action-btn throw-btn" id="btnThrowCorn" type="button">LANZAR CHOCLO (E)</button>
+      <div class="controls-reminder">
+        <span><strong>Saltar x2:</strong> Espacio / ↑ / W</span>
+        <span><strong>Agacharse:</strong> ↓ / S</span>
+        <span><strong>Lanzar choclo:</strong> E / Enter</span>
+      </div>
       <button class="action-btn jump-btn" id="btnMobileJump" type="button">SALTAR</button>
     </div>
 
@@ -1118,6 +1160,7 @@
       let spawnTimer = 1.05;
       let collectibleTimer = 1.4;
       let lastTime = 0;
+      let worldTime = 0;
       let currentRunRecorded = false;
       let throwAnimTimer = 0;
 
@@ -1490,6 +1533,7 @@
       }
 
       function update(dt) {
+        worldTime += dt;
         if (throwAnimTimer > 0) throwAnimTimer = Math.max(0, throwAnimTimer - dt);
 
         for (const c of clouds) {
@@ -1653,6 +1697,79 @@
         updateHud();
       }
 
+      function drawFlag(x, y, type) {
+        const poleH = 38;
+        const flagW = 28;
+        const flagH = 19;
+        const wave = Math.sin(worldTime * 6 + (type === 'cusco' ? 1.4 : 0)) * 2.2;
+
+        ctx.save();
+        ctx.translate(x, y);
+
+        // Asta de la bandera
+        ctx.strokeStyle = '#f8f9fa';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(0, 2);
+        ctx.lineTo(0, -poleH);
+        ctx.stroke();
+
+        // Punta dorada del asta
+        ctx.fillStyle = '#ffd43b';
+        ctx.beginPath();
+        ctx.arc(0, -poleH - 1.5, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        const topY = -poleH + 1;
+
+        if (type === 'peru') {
+          const third = flagW / 3;
+          const cols = ['#d91023', '#ffffff', '#d91023'];
+          for (let i = 0; i < 3; i++) {
+            const x0 = i * third;
+            const x1 = (i + 1) * third;
+            const w0 = (i / 3) * wave;
+            const w1 = ((i + 1) / 3) * wave;
+            ctx.fillStyle = cols[i];
+            ctx.beginPath();
+            ctx.moveTo(x0, topY + w0);
+            ctx.lineTo(x1, topY + w1);
+            ctx.lineTo(x1, topY + flagH + w1);
+            ctx.lineTo(x0, topY + flagH + w0);
+            ctx.closePath();
+            ctx.fill();
+          }
+        } else {
+          // Bandera de Cusco (7 franjas del Tahuantinsuyo)
+          const stripes = ['#e03131', '#fd7e14', '#ffd43b', '#2f9e44', '#4dabf7', '#1c7ed6', '#7950f2'];
+          const sh = flagH / stripes.length;
+          for (let i = 0; i < stripes.length; i++) {
+            const sy = topY + i * sh;
+            ctx.fillStyle = stripes[i];
+            ctx.beginPath();
+            ctx.moveTo(0, sy);
+            ctx.lineTo(flagW, sy + wave);
+            ctx.lineTo(flagW, sy + sh + 0.4 + wave);
+            ctx.lineTo(0, sy + sh + 0.4);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+
+        // Borde fino para contraste
+        ctx.strokeStyle = 'rgba(20, 25, 35, 0.55)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, topY);
+        ctx.lineTo(flagW, topY + wave);
+        ctx.lineTo(flagW, topY + flagH + wave);
+        ctx.lineTo(0, topY + flagH);
+        ctx.closePath();
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
       function drawMachuPicchuHorizon(progress) {
         const scale = 0.58 + progress * 0.72;
         const baseX = canvas.width - 210 - progress * 70;
@@ -1662,6 +1779,7 @@
         ctx.translate(baseX, baseY);
         ctx.scale(scale, scale);
 
+        // Resplandor dorado sagrado
         const aura = ctx.createRadialGradient(0, -180, 15, 0, -180, 220);
         aura.addColorStop(0, 'rgba(255, 224, 102, 0.55)');
         aura.addColorStop(0.55, 'rgba(255, 192, 61, 0.18)');
@@ -1671,6 +1789,7 @@
         ctx.arc(0, -180, 220, 0, Math.PI * 2);
         ctx.fill();
 
+        // Montaña trasera Machu Picchu
         ctx.fillStyle = '#2b6cb0';
         ctx.beginPath();
         ctx.moveTo(-250, 0);
@@ -1680,6 +1799,7 @@
         ctx.closePath();
         ctx.fill();
 
+        // Pico icónico Huayna Picchu
         ctx.fillStyle = '#2f9e44';
         ctx.beginPath();
         ctx.moveTo(-40, 0);
@@ -1689,6 +1809,11 @@
         ctx.closePath();
         ctx.fill();
 
+        // Banderitas de Perú y Cusco hasta arriba de la cima
+        drawFlag(58, -242, 'peru');
+        drawFlag(92, -237, 'cusco');
+
+        // Ladera verde frontal donde descansan las ruinas incas
         ctx.fillStyle = '#37b24d';
         ctx.beginPath();
         ctx.moveTo(-210, 0);
@@ -1698,6 +1823,7 @@
         ctx.closePath();
         ctx.fill();
 
+        // Vetas de oro brillando en la montaña
         ctx.strokeStyle = '#ffd43b';
         ctx.lineWidth = 3;
         ctx.beginPath();
@@ -1706,6 +1832,12 @@
         ctx.lineTo(54, -145);
         ctx.stroke();
 
+        ctx.beginPath();
+        ctx.moveTo(-90, -120);
+        ctx.lineTo(-72, -95);
+        ctx.stroke();
+
+        // Andenes incas escalonados de piedra
         for (let t = 0; t < 5; t++) {
           const ty = -42 - t * 17;
           const tw = 155 - t * 18;
@@ -1714,8 +1846,18 @@
           ctx.fillRect(tx, ty, tw, 11);
           ctx.fillStyle = '#69db7c';
           ctx.fillRect(tx, ty - 4, tw, 4);
+
+          ctx.strokeStyle = '#495057';
+          ctx.lineWidth = 1.2;
+          for (let bx = tx + 12; bx < tx + tw - 8; bx += 14) {
+            ctx.beginPath();
+            ctx.moveTo(bx, ty);
+            ctx.lineTo(bx, ty + 11);
+            ctx.stroke();
+          }
         }
 
+        // Casas / templos de piedra inca con su entrada trapezoidal
         const drawIncaTemple = (x, y, w, h, hasGoldRoof = false) => {
           ctx.fillStyle = '#dee2e6';
           ctx.beginPath();
@@ -1726,6 +1868,10 @@
           ctx.closePath();
           ctx.fill();
 
+          ctx.strokeStyle = '#495057';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+
           ctx.fillStyle = hasGoldRoof ? '#fcc419' : '#d9a05b';
           ctx.beginPath();
           ctx.moveTo(x - 3, y - h);
@@ -1733,11 +1879,30 @@
           ctx.lineTo(x + w + 3, y - h);
           ctx.closePath();
           ctx.fill();
+
+          // Entrada trapezoidal inca
+          ctx.fillStyle = '#212529';
+          ctx.beginPath();
+          ctx.moveTo(x + w * 0.36, y);
+          ctx.lineTo(x + w * 0.41, y - h * 0.58);
+          ctx.lineTo(x + w * 0.59, y - h * 0.58);
+          ctx.lineTo(x + w * 0.64, y);
+          ctx.closePath();
+          ctx.fill();
         };
 
         drawIncaTemple(-82, -126, 36, 18, true);
         drawIncaTemple(-38, -128, 42, 20, true);
         drawIncaTemple(12, -124, 34, 17, false);
+
+        // Intihuatana / Altar del Sol de oro en lo alto
+        ctx.fillStyle = '#ffd43b';
+        ctx.beginPath();
+        ctx.arc(-18, -158, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fff3bf';
+        ctx.lineWidth = 2;
+        ctx.stroke();
 
         ctx.restore();
       }
@@ -1750,10 +1915,24 @@
         ctx.fillStyle = skyGrad;
         ctx.fillRect(0, 0, canvas.width, GROUND_Y);
 
+        // Sol Inca (Inti) con rayitos
+        ctx.save();
+        ctx.translate(855, 92);
+        ctx.strokeStyle = 'rgba(255, 212, 59, 0.85)';
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 12; i++) {
+          const ang = (i * Math.PI) / 6 + worldTime * 0.15;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ang) * 37, Math.sin(ang) * 37);
+          ctx.lineTo(Math.cos(ang) * 48, Math.sin(ang) * 48);
+          ctx.stroke();
+        }
         ctx.fillStyle = '#ffd166';
         ctx.beginPath();
-        ctx.arc(855, 92, 32, 0, Math.PI * 2);
+        ctx.arc(0, 0, 31, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
 
         for (const c of clouds) {
           ctx.save();
@@ -1768,6 +1947,7 @@
           ctx.restore();
         }
 
+        // Cordilleras lejanas nevadas
         const parallaxFar = (distanceMeters * 5) % 480;
         ctx.fillStyle = '#4c6ef5';
         for (let i = -1; i < 4; i++) {
@@ -1778,6 +1958,19 @@
           ctx.lineTo(baseX + 330, GROUND_Y);
           ctx.closePath();
           ctx.fill();
+
+          // Nieve en las cumbres
+          ctx.fillStyle = '#f8f9fa';
+          ctx.beginPath();
+          ctx.moveTo(baseX + 160, 245);
+          ctx.lineTo(baseX + 124, 308);
+          ctx.lineTo(baseX + 144, 296);
+          ctx.lineTo(baseX + 160, 312);
+          ctx.lineTo(baseX + 178, 297);
+          ctx.lineTo(baseX + 196, 308);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#4c6ef5';
         }
 
         const progress = Math.min(1, distanceMeters / GOAL_METERS);
@@ -1807,37 +2000,66 @@
         }
       }
 
-      function drawLlamaOnly(x, y) {
+      function drawLlamaOnly(x, y, legSwing = 0, showShadow = true) {
         ctx.save();
         ctx.translate(x, y);
+
+        if (showShadow) {
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+          ctx.beginPath();
+          ctx.ellipse(0, 4, 34, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Patas de la llama
         ctx.strokeStyle = '#d9b382';
         ctx.lineWidth = 7;
         ctx.lineCap = 'round';
+
         ctx.beginPath();
-        ctx.moveTo(-14, -22); ctx.lineTo(-14, -2);
-        ctx.moveTo(14, -22); ctx.lineTo(14, -2);
+        ctx.moveTo(-14, -22);
+        ctx.lineTo(-14 - legSwing, -2);
         ctx.stroke();
 
+        ctx.beginPath();
+        ctx.moveTo(14, -22);
+        ctx.lineTo(14 + legSwing, -2);
+        ctx.stroke();
+
+        // Cuerpo de la llama
         ctx.fillStyle = '#f3d5b5';
         ctx.beginPath();
         ctx.ellipse(0, -30, 26, 15, 0, 0, Math.PI * 2);
         ctx.fill();
 
+        // Manta andina
         ctx.fillStyle = '#d93829';
         ctx.fillRect(-16, -42, 32, 11);
         ctx.fillStyle = '#f5b935';
         ctx.fillRect(-16, -34, 32, 3);
 
+        // Cuello y cabeza de la llama
         ctx.fillStyle = '#f3d5b5';
         ctx.beginPath();
         ctx.roundRect(12, -62, 14, 34, 7);
+        ctx.fill();
+
+        ctx.beginPath();
         ctx.roundRect(14, -68, 22, 14, 6);
         ctx.fill();
 
+        // Orejas de la llama
+        ctx.beginPath();
+        ctx.ellipse(18, -73, 3.5, 8, -0.25, 0, Math.PI * 2);
+        ctx.ellipse(25, -73, 3.5, 8, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Ojo de la llama
         ctx.fillStyle = '#1b1b1b';
         ctx.beginPath();
         ctx.arc(29, -62, 2.3, 0, Math.PI * 2);
         ctx.fill();
+
         ctx.restore();
       }
 
@@ -1846,20 +2068,44 @@
         ctx.translate(x, y);
 
         if (!mounted) {
-          ctx.strokeStyle = '#2b1d14';
-          ctx.lineWidth = 5;
+          // Piernas visibles bajo la falda al bajar en la cima
+          ctx.strokeStyle = '#e0ac69';
+          ctx.lineWidth = 4.5;
+          ctx.lineCap = 'round';
           ctx.beginPath();
-          ctx.moveTo(-4, -14); ctx.lineTo(-5, 0);
-          ctx.moveTo(4, -14); ctx.lineTo(5, 0);
+          ctx.moveTo(-4, -10); ctx.lineTo(-5, 0);
+          ctx.moveTo(4, -10); ctx.lineTo(5, 0);
           ctx.stroke();
         }
 
+        // Falda andina (pollera) de Riabel
+        const skirtBottom = mounted ? 10 : -8;
+        const skirtTop = mounted ? -3 : -21;
+        ctx.fillStyle = '#7048e8';
+        ctx.beginPath();
+        ctx.moveTo(-9, skirtTop);
+        ctx.lineTo(9, skirtTop);
+        ctx.lineTo(15, skirtBottom);
+        ctx.lineTo(-15, skirtBottom);
+        ctx.closePath();
+        ctx.fill();
+
+        // Borde bordado colorido de la falda
+        ctx.strokeStyle = '#ffd166';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-14, skirtBottom - 2);
+        ctx.lineTo(14, skirtBottom - 2);
+        ctx.stroke();
+
         // Poncho de Riabel
+        const ponchoBottom = mounted ? 0 : -18;
+        const ponchoTop = mounted ? -24 : -42;
         ctx.fillStyle = '#e63946';
         ctx.beginPath();
-        ctx.moveTo(-13, mounted ? 2 : -12);
-        ctx.lineTo(0, mounted ? -24 : -38);
-        ctx.lineTo(13, mounted ? 2 : -12);
+        ctx.moveTo(-12, ponchoBottom);
+        ctx.lineTo(0, ponchoTop);
+        ctx.lineTo(12, ponchoBottom);
         ctx.closePath();
         ctx.fill();
 
@@ -1868,13 +2114,13 @@
         ctx.stroke();
 
         // Cabeza de Riabel
-        const headY = mounted ? -30 : -44;
+        const headY = mounted ? -30 : -48;
         ctx.fillStyle = '#e0ac69';
         ctx.beginPath();
         ctx.arc(1, headY, 8.5, 0, Math.PI * 2);
         ctx.fill();
 
-        // Cabello de Riabel (mismo estilo del código anterior)
+        // Cabello de Riabel
         ctx.fillStyle = '#2b1d14';
         ctx.beginPath();
         ctx.arc(0, headY - 2, 8.8, Math.PI * 0.9, Math.PI * 2.1);
@@ -1887,10 +2133,12 @@
         ctx.fill();
 
         if (throwAnimTimer > 0) {
-          ctx.strokeStyle = '#ffd43b';
-          ctx.lineWidth = 4;
+          ctx.strokeStyle = '#e0ac69';
+          ctx.lineWidth = 4.2;
+          ctx.lineCap = 'round';
           ctx.beginPath();
-          ctx.moveTo(6, headY + 14); ctx.lineTo(24, headY + 4);
+          ctx.moveTo(5, headY + 13);
+          ctx.lineTo(24, headY + 6);
           ctx.stroke();
         }
         ctx.restore();
@@ -1924,7 +2172,8 @@
 
       function drawRiderAndLlama() {
         if (state === 'victory_cutscene') {
-          drawLlamaOnly(cutscene.llamaX, cutscene.llamaY);
+          const jumpingToSummit = !cutscene.riabelDisembarked;
+          drawLlamaOnly(cutscene.llamaX, cutscene.llamaY, jumpingToSummit ? 8 : 0, !jumpingToSummit);
           if (!cutscene.riabelDisembarked) {
             drawRiabelOnly(cutscene.llamaX - 2, cutscene.llamaY - 42, true);
           } else {
@@ -1932,7 +2181,7 @@
             if (cutscene.speechVisible) {
               drawSpeechBubble(
                 cutscene.riabelX + 35,
-                cutscene.riabelY - 62,
+                cutscene.riabelY - 66,
                 'gracias por traerme sana y salva'
               );
             }
@@ -1941,9 +2190,10 @@
         }
 
         const bob = rider.grounded ? Math.sin(rider.runCycle * 2) * 2.5 : 0;
+        const legSwing = rider.grounded ? Math.sin(rider.runCycle) * 10 : 8;
         const duckOffset = rider.ducking && rider.grounded ? 14 : 0;
 
-        drawLlamaOnly(rider.x, rider.y + bob);
+        drawLlamaOnly(rider.x, rider.y + bob, legSwing, rider.grounded);
         drawRiabelOnly(rider.x - 2, rider.y + bob - 42 + duckOffset, true);
       }
 
@@ -1973,20 +2223,43 @@
             ctx.stroke();
           } else if (obs.type === 'truck') {
             ctx.translate(obs.x, obs.y);
+            // Caja trasera
             ctx.fillStyle = obs.color;
             ctx.beginPath();
             ctx.roundRect(-16, -50, 62, 36, 5);
             ctx.fill();
             ctx.fillStyle = '#ffd43b';
             ctx.fillRect(-14, -36, 58, 6);
+
+            // Cabina delantera
             ctx.fillStyle = '#f8f9fa';
             ctx.beginPath();
             ctx.roundRect(-46, -40, 32, 26, 5);
             ctx.fill();
-            ctx.fillStyle = '#212529';
+
+            // Parabrisas
+            ctx.fillStyle = '#339af0';
+            ctx.beginPath();
+            ctx.roundRect(-42, -36, 16, 13, 3);
+            ctx.fill();
+
+            // Parachoques y faro
+            ctx.fillStyle = '#495057';
+            ctx.fillRect(-48, -18, 94, 6);
+            ctx.fillStyle = '#ffe066';
+            ctx.beginPath();
+            ctx.arc(-47, -23, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ruedas
             for (const wx of [-28, 12, 32]) {
+              ctx.fillStyle = '#212529';
               ctx.beginPath();
               ctx.arc(wx, -10, 10, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = '#adb5bd';
+              ctx.beginPath();
+              ctx.arc(wx, -10, 4.5, 0, Math.PI * 2);
               ctx.fill();
             }
           } else if (obs.type === 'condor') {
@@ -2015,14 +2288,29 @@
           ctx.save();
           ctx.translate(proj.x, proj.y);
           ctx.rotate(proj.rot);
+
           ctx.fillStyle = 'rgba(255, 212, 59, 0.35)';
           ctx.beginPath();
           ctx.arc(0, 0, 18, 0, Math.PI * 2);
           ctx.fill();
+
+          // Mazorca de choclo lanzada
           ctx.fillStyle = '#ffd43b';
           ctx.beginPath();
           ctx.ellipse(0, 0, 13, 8, 0, 0, Math.PI * 2);
           ctx.fill();
+
+          // Hoja verde del choclo lanzado
+          ctx.fillStyle = '#37b24d';
+          ctx.beginPath();
+          ctx.ellipse(-6, 5, 10, 4.5, 0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#2b8a3e';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(-2, 3, 10, 0.3, 2.3);
+          ctx.stroke();
+
           ctx.restore();
         }
       }
@@ -2033,15 +2321,47 @@
           ctx.save();
           ctx.translate(col.x, drawY);
           if (col.type === 'sun') {
+            // Sol coleccionable con sus rayitos
             ctx.fillStyle = '#ffd43b';
             ctx.beginPath();
-            ctx.arc(0, 0, 14, 0, Math.PI * 2);
+            ctx.arc(0, 0, 13, 0, Math.PI * 2);
             ctx.fill();
+
+            ctx.strokeStyle = '#fab005';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            for (let i = 0; i < 8; i++) {
+              const ang = (i * Math.PI) / 4;
+              ctx.beginPath();
+              ctx.moveTo(Math.cos(ang) * 15, Math.sin(ang) * 15);
+              ctx.lineTo(Math.cos(ang) * 22, Math.sin(ang) * 22);
+              ctx.stroke();
+            }
           } else {
+            // Choclo coleccionable con su hoja verde
             ctx.fillStyle = '#ffe066';
             ctx.beginPath();
-            ctx.ellipse(0, 0, 10, 15, 0.2, 0, Math.PI * 2);
+            ctx.ellipse(0, -1, 9.5, 14.5, 0.2, 0, Math.PI * 2);
             ctx.fill();
+
+            ctx.fillStyle = '#40c057';
+            ctx.beginPath();
+            ctx.moveTo(-10, 2);
+            ctx.quadraticCurveTo(-11, 15, 2, 14);
+            ctx.quadraticCurveTo(-3, 7, -10, 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(9, 4);
+            ctx.quadraticCurveTo(10, 15, -1, 14);
+            ctx.quadraticCurveTo(4, 8, 9, 4);
+            ctx.fill();
+
+            ctx.strokeStyle = '#2b8a3e';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(-3, 2, 11, 0.45, 2.25);
+            ctx.stroke();
           }
           ctx.restore();
         }

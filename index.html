@@ -224,11 +224,39 @@
     }
 
     .throw-btn {
+      position: relative;
+      overflow: hidden;
       background: linear-gradient(180deg, #51cf66 0%, #2b8a3e 100%);
       color: #ffffff;
       border: 2px solid #d3f9d8;
       min-height: 44px;
       padding: 10px 16px;
+    }
+
+    .throw-btn .charge-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(255, 212, 59, 0.55) 0%, rgba(255, 169, 20, 0.92) 100%);
+      pointer-events: none;
+      transition: width 0.04s linear;
+    }
+
+    .throw-btn .btn-label {
+      position: relative;
+      z-index: 1;
+    }
+
+    .throw-btn.charging {
+      border-color: #ffe066;
+      box-shadow: 0 0 18px rgba(255, 212, 59, 0.72);
+    }
+
+    .throw-btn.charge-max {
+      border-color: #fff3bf;
+      box-shadow: 0 0 24px rgba(255, 212, 59, 0.95);
     }
 
     .jump-btn {
@@ -352,10 +380,22 @@
     .name-box {
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
+      align-items: stretch;
       gap: 6px;
       margin: 10px 0 12px;
       text-align: left;
+    }
+
+    .name-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .name-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
 
     .name-box label {
@@ -372,13 +412,26 @@
       border: 1px solid rgba(255, 255, 255, 0.22);
       background: rgba(10, 14, 21, 0.85);
       color: #fff;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       outline: none;
     }
 
     .name-box input:focus {
       border-color: var(--accent-gold);
+    }
+
+    .name-box input.input-error {
+      border-color: #ff6b6b;
+      box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.25);
+    }
+
+    .form-error {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ff8787;
+      min-height: 16px;
+      margin-top: 2px;
     }
 
     .controls-hint {
@@ -567,7 +620,7 @@
         <div class="controls-reminder">
           <span><strong>Saltar x2:</strong> Espacio / ↑ / W</span>
           <span><strong>Agacharse:</strong> ↓ / S</span>
-          <span><strong>Lanzar choclo:</strong> E / Enter</span>
+          <span><strong>Choclo (mantén hasta 2s = x4):</strong> E / Enter</span>
           <span><strong>Pausa:</strong> P</span>
         </div>
       </div>
@@ -576,7 +629,7 @@
     </div>
 
     <div class="action-buttons">
-      <button class="action-btn throw-btn" id="btnThrowCorn" type="button">LANZAR CHOCLO (E)</button>
+      <button class="action-btn throw-btn" id="btnThrowCorn" type="button"><span class="charge-fill" id="cornChargeFill"></span><span class="btn-label" id="cornBtnLabel">LANZAR CHOCLO (E)</span></button>
       <div class="right-action-stack">
         <button class="action-btn jump-btn" id="btnMobileJump" type="button">SALTAR</button>
         <button class="action-btn duck-btn" id="btnMobileDuck" type="button">AGACHARSE</button>
@@ -594,8 +647,17 @@
         </p>
 
         <div class="name-box">
-          <label for="playerNameInput">Tu nombre</label>
-          <input id="playerNameInput" type="text" maxlength="20" value="Riabel" placeholder="Escribe tu nombre" />
+          <div class="name-row">
+            <div class="name-field">
+              <label for="playerFirstNameInput">Nombre</label>
+              <input id="playerFirstNameInput" type="text" maxlength="20" placeholder="Ej. Ana" autocomplete="given-name" />
+            </div>
+            <div class="name-field">
+              <label for="playerLastNameInput">Apellido</label>
+              <input id="playerLastNameInput" type="text" maxlength="20" placeholder="Ej. García" autocomplete="family-name" />
+            </div>
+          </div>
+          <div class="form-error" id="startNameError"></div>
         </div>
 
         <div class="controls-hint">
@@ -604,12 +666,12 @@
             Espacio, Flecha Arriba, W o botón SALTAR
           </div>
           <div class="hint-item">
-            <strong>Poder: Lanzar choclo</strong>
-            Tecla E, Enter o botón verde (+100 pts por derribo)
+            <strong>Choclo recargable (hasta x4)</strong>
+            Mantén E, Enter o botón verde hasta 2s (gasta 1 choclo)
           </div>
           <div class="hint-item">
-            <strong>Agacharse / Caída rápida</strong>
-            Flecha Abajo, S o mantén AGACHARSE
+            <strong>Agacharse (Riabel y llama)</strong>
+            Flecha Abajo, S o mantén AGACHARSE para esquivar cóndores
           </div>
           <div class="hint-item">
             <strong>Final en la cima</strong>
@@ -645,8 +707,17 @@
         <p id="endSubtitle">Riabel y su llama están listos para intentarlo de nuevo.</p>
 
         <div class="name-box">
-          <label for="endPlayerNameInput">Nombre del jugador</label>
-          <input id="endPlayerNameInput" type="text" maxlength="20" value="Riabel" placeholder="Escribe tu nombre" />
+          <div class="name-row">
+            <div class="name-field">
+              <label for="endPlayerFirstNameInput">Nombre</label>
+              <input id="endPlayerFirstNameInput" type="text" maxlength="20" placeholder="Ej. Ana" autocomplete="given-name" />
+            </div>
+            <div class="name-field">
+              <label for="endPlayerLastNameInput">Apellido</label>
+              <input id="endPlayerLastNameInput" type="text" maxlength="20" placeholder="Ej. García" autocomplete="family-name" />
+            </div>
+          </div>
+          <div class="form-error" id="endNameError"></div>
         </div>
 
         <div class="stats-grid">
@@ -718,6 +789,8 @@
       const btnMobileJump = document.getElementById('btnMobileJump');
       const btnMobileDuck = document.getElementById('btnMobileDuck');
       const btnThrowCorn = document.getElementById('btnThrowCorn');
+      const cornChargeFill = document.getElementById('cornChargeFill');
+      const cornBtnLabel = document.getElementById('cornBtnLabel');
 
       const startOverlay = document.getElementById('startOverlay');
       const pauseOverlay = document.getElementById('pauseOverlay');
@@ -726,8 +799,12 @@
       const btnResume = document.getElementById('btnResume');
       const btnPauseRestart = document.getElementById('btnPauseRestart');
       const btnPlayAgain = document.getElementById('btnPlayAgain');
-      const playerNameInput = document.getElementById('playerNameInput');
-      const endPlayerNameInput = document.getElementById('endPlayerNameInput');
+      const playerFirstNameInput = document.getElementById('playerFirstNameInput');
+      const playerLastNameInput = document.getElementById('playerLastNameInput');
+      const endPlayerFirstNameInput = document.getElementById('endPlayerFirstNameInput');
+      const endPlayerLastNameInput = document.getElementById('endPlayerLastNameInput');
+      const startNameError = document.getElementById('startNameError');
+      const endNameError = document.getElementById('endNameError');
       const startLeaderboard = document.getElementById('startLeaderboard');
       const endLeaderboard = document.getElementById('endLeaderboard');
 
@@ -745,6 +822,8 @@
       const DOUBLE_JUMP_VELOCITY = -690;
       const STORAGE_KEY = 'riabel_machu_picchu_scores_v1';
       const LEGACY_GH_KEY = 'riabel_machu_picchu_gh_v1';
+      const PLAYER_PROFILE_KEY = 'riabel_machu_picchu_player_v1';
+      const MAX_CORN_CHARGE_SEC = 2.0;
 
       let soundEnabled = true;
       let musicEnabled = true;
@@ -944,9 +1023,45 @@
         }
       }
 
-      function sfxThrow() {
-        playTone(620, 0.08, 'triangle', 0.09, 0);
-        playTone(920, 0.1, 'sine', 0.08, 0.03);
+      function sfxDuck() {
+        if (!soundEnabled) return;
+        const ctxAudio = ensureAudio();
+        if (!ctxAudio) return;
+        try {
+          const now = ctxAudio.currentTime;
+          const osc = ctxAudio.createOscillator();
+          const gain = ctxAudio.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(155, now + 0.11);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.09, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+          osc.connect(gain);
+          gain.connect(ctxAudio.destination);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        } catch (_) {}
+      }
+
+      function sfxChargeTick(step) {
+        const base = 360 + step * 95;
+        playTone(base, 0.065, 'sine', 0.05, 0);
+      }
+
+      function sfxChargeFull() {
+        playTone(784, 0.08, 'triangle', 0.08, 0);
+        playTone(1046.5, 0.14, 'triangle', 0.09, 0.05);
+      }
+
+      function sfxThrow(scale = 1) {
+        const clamped = Math.max(1, Math.min(4, scale));
+        const pitchShift = 1 - (clamped - 1) * 0.14;
+        playTone(620 * pitchShift, 0.08 + (clamped - 1) * 0.03, 'triangle', 0.09 + (clamped - 1) * 0.012, 0);
+        playTone(920 * pitchShift, 0.1 + (clamped - 1) * 0.04, 'sine', 0.08 + (clamped - 1) * 0.012, 0.03);
+        if (clamped >= 2.2) {
+          playTone(210, 0.14, 'sawtooth', 0.06, 0);
+        }
       }
 
       function sfxSmash() {
@@ -976,16 +1091,77 @@
         playTone(125, 0.25, 'sawtooth', 0.1, 0.08);
       }
 
-      function getCurrentPlayerName() {
-        const raw = (playerNameInput.value || endPlayerNameInput.value || 'Riabel').trim();
-        return raw ? raw.slice(0, 20) : 'Riabel';
+      function loadSavedProfile() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(PLAYER_PROFILE_KEY) || '{}');
+          return {
+            first: typeof parsed.first === 'string' ? parsed.first.trim().slice(0, 20) : '',
+            last: typeof parsed.last === 'string' ? parsed.last.trim().slice(0, 20) : ''
+          };
+        } catch (_) {
+          return { first: '', last: '' };
+        }
       }
 
-      function syncPlayerNameInputs(name) {
-        const clean = name || 'Riabel';
-        playerNameInput.value = clean;
-        endPlayerNameInput.value = clean;
-        hudPlayer.textContent = clean;
+      function savePlayerProfile(first, last) {
+        try {
+          localStorage.setItem(PLAYER_PROFILE_KEY, JSON.stringify({ first, last }));
+        } catch (_) {}
+      }
+
+      function getCurrentNameParts() {
+        const first = (playerFirstNameInput.value || endPlayerFirstNameInput.value || '').trim().slice(0, 20);
+        const last = (playerLastNameInput.value || endPlayerLastNameInput.value || '').trim().slice(0, 20);
+        return { first, last };
+      }
+
+      function getCurrentPlayerName() {
+        const { first, last } = getCurrentNameParts();
+        const combined = `${first} ${last}`.trim();
+        return combined ? combined.slice(0, 42) : 'Riabel';
+      }
+
+      function clearNameErrors() {
+        startNameError.textContent = '';
+        endNameError.textContent = '';
+        [playerFirstNameInput, playerLastNameInput, endPlayerFirstNameInput, endPlayerLastNameInput].forEach((el) => {
+          el.classList.remove('input-error');
+        });
+      }
+
+      function syncPlayerNameInputs(first, last) {
+        const cleanFirst = (first || '').slice(0, 20);
+        const cleanLast = (last || '').slice(0, 20);
+        if (playerFirstNameInput.value !== cleanFirst) playerFirstNameInput.value = cleanFirst;
+        if (endPlayerFirstNameInput.value !== cleanFirst) endPlayerFirstNameInput.value = cleanFirst;
+        if (playerLastNameInput.value !== cleanLast) playerLastNameInput.value = cleanLast;
+        if (endPlayerLastNameInput.value !== cleanLast) endPlayerLastNameInput.value = cleanLast;
+        const full = `${cleanFirst.trim()} ${cleanLast.trim()}`.trim();
+        hudPlayer.textContent = full || 'Riabel';
+        if (cleanFirst.trim() && cleanLast.trim()) {
+          savePlayerProfile(cleanFirst.trim(), cleanLast.trim());
+        }
+      }
+
+      function validatePlayerIdentity(fromOverlay = 'start') {
+        const firstEl = fromOverlay === 'end' ? endPlayerFirstNameInput : playerFirstNameInput;
+        const lastEl = fromOverlay === 'end' ? endPlayerLastNameInput : playerLastNameInput;
+        const errEl = fromOverlay === 'end' ? endNameError : startNameError;
+
+        const first = firstEl.value.trim();
+        const last = lastEl.value.trim();
+        clearNameErrors();
+
+        if (!first || !last) {
+          if (!first) firstEl.classList.add('input-error');
+          if (!last) lastEl.classList.add('input-error');
+          errEl.textContent = 'Por favor escribe tu nombre y tu apellido para comenzar.';
+          (!first ? firstEl : lastEl).focus();
+          return false;
+        }
+
+        syncPlayerNameInputs(first, last);
+        return true;
       }
 
       function loadScores() {
@@ -1102,7 +1278,7 @@
         const dateStr = now.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
         const entry = {
           id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-          name: (name || 'Riabel').trim().slice(0, 20) || 'Riabel',
+          name: (name || 'Riabel').trim().slice(0, 42) || 'Riabel',
           score: Math.round(scoreVal),
           meters: Math.min(GOAL_METERS, Math.round(meters)),
           won: Boolean(won),
@@ -1160,6 +1336,77 @@
       let currentRunRecorded = false;
       let throwAnimTimer = 0;
 
+      const cornCharge = {
+        active: false,
+        time: 0,
+        source: null,
+        pointerId: null,
+        lastTickStep: 0,
+        maxSoundPlayed: false
+      };
+
+      function getCornChargeRatio() {
+        return Math.max(0, Math.min(1, cornCharge.time / MAX_CORN_CHARGE_SEC));
+      }
+
+      function getCornChargeScale() {
+        return 1 + getCornChargeRatio() * 3;
+      }
+
+      function updateCornButtonUI() {
+        if (!cornCharge.active) {
+          cornChargeFill.style.width = '0%';
+          cornBtnLabel.textContent = 'LANZAR CHOCLO (E)';
+          btnThrowCorn.classList.remove('charging', 'charge-max');
+          return;
+        }
+        const ratio = getCornChargeRatio();
+        const scale = getCornChargeScale();
+        cornChargeFill.style.width = `${Math.round(ratio * 100)}%`;
+        btnThrowCorn.classList.add('charging');
+        if (ratio >= 1) {
+          btnThrowCorn.classList.add('charge-max');
+          cornBtnLabel.textContent = '¡CHOCLO x4 LISTO!';
+        } else {
+          btnThrowCorn.classList.remove('charge-max');
+          cornBtnLabel.textContent = `CARGANDO x${scale.toFixed(1)}`;
+        }
+      }
+
+      function cancelCornCharge() {
+        if (!cornCharge.active) return;
+        cornCharge.active = false;
+        cornCharge.time = 0;
+        cornCharge.source = null;
+        cornCharge.pointerId = null;
+        cornCharge.lastTickStep = 0;
+        cornCharge.maxSoundPlayed = false;
+        updateCornButtonUI();
+      }
+
+      function startCornCharge(source, pointerId = null) {
+        if (state !== 'playing') return;
+        if (musicEnabled && !musicTimer) startAndeanMusic();
+        if (cornAmmo <= 0) return;
+        if (cornCharge.active) return;
+
+        cornCharge.active = true;
+        cornCharge.time = 0;
+        cornCharge.source = source;
+        cornCharge.pointerId = pointerId;
+        cornCharge.lastTickStep = 0;
+        cornCharge.maxSoundPlayed = false;
+        updateCornButtonUI();
+      }
+
+      function releaseCornCharge(source = null) {
+        if (!cornCharge.active) return;
+        if (source && cornCharge.source && source !== cornCharge.source) return;
+        const scale = getCornChargeScale();
+        cancelCornCharge();
+        throwCornPower(scale);
+      }
+
       const cutscene = {
         elapsed: 0,
         llamaX: 155,
@@ -1215,6 +1462,7 @@
       function pauseGame() {
         if (state !== 'playing') return;
         state = 'paused';
+        cancelCornCharge();
         rider.ducking = false;
         btnMobileDuck.classList.remove('pressed');
         stopAndeanMusic();
@@ -1240,8 +1488,10 @@
         if (document.activeElement && typeof document.activeElement.blur === 'function') {
           document.activeElement.blur();
         }
-        const activeName = getCurrentPlayerName();
-        syncPlayerNameInputs(activeName);
+        cancelCornCharge();
+        clearNameErrors();
+        const { first, last } = getCurrentNameParts();
+        syncPlayerNameInputs(first, last);
 
         speed = 355;
         distanceMeters = 0;
@@ -1314,6 +1564,7 @@
 
       function startVictoryCutscene() {
         state = 'victory_cutscene';
+        cancelCornCharge();
         obstacles = [];
         collectibles = [];
         rider.ducking = false;
@@ -1361,27 +1612,38 @@
         }
       }
 
-      function throwCornPower() {
+      function throwCornPower(scale = 1) {
         if (state !== 'playing') return;
         if (musicEnabled && !musicTimer) startAndeanMusic();
         if (cornAmmo <= 0) return;
 
+        const clampedScale = Math.max(1, Math.min(4, scale));
         cornAmmo -= 1;
-        throwAnimTimer = 0.25;
-        sfxThrow();
+        throwAnimTimer = 0.28;
+        sfxThrow(clampedScale);
 
-        const duckOffset = rider.ducking && rider.grounded ? 14 : 0;
+        const isDucking = rider.ducking && rider.grounded;
+        const launchY = isDucking
+          ? Math.min(rider.y - 34, GROUND_Y - 16 * clampedScale)
+          : Math.min(rider.y - 62, GROUND_Y - 16 * clampedScale);
+
         projectiles.push({
-          x: rider.x + 26,
-          y: rider.y - 62 + duckOffset,
-          vx: speed + 460,
-          vy: -45,
+          x: rider.x + 26 + (clampedScale - 1) * 10,
+          y: launchY,
+          vx: speed + 460 + (clampedScale - 1) * 55,
+          vy: -45 - (clampedScale - 1) * 20,
+          gravity: 260 / Math.sqrt(clampedScale),
           rot: 0,
-          r: 14,
+          scale: clampedScale,
+          r: 14 * clampedScale,
+          hitsLeft: Math.max(1, Math.floor(clampedScale)),
           fromCutscene: false
         });
 
-        spawnDust(rider.x + 24, rider.y - 62 + duckOffset, 5, '#ffd43b');
+        spawnDust(rider.x + 26, launchY, Math.round(5 + clampedScale * 4), '#ffd43b');
+        if (clampedScale >= 1.8) {
+          addPopup(rider.x + 42, launchY - 26, `¡CHOCLO x${clampedScale.toFixed(1)}!`, '#ffd43b');
+        }
         updateHud();
       }
 
@@ -1389,6 +1651,12 @@
         if (state !== 'playing') {
           rider.ducking = false;
           return;
+        }
+        if (isDucking && !rider.ducking) {
+          sfxDuck();
+          if (rider.grounded) {
+            spawnDust(rider.x, GROUND_Y, 5, '#c89b66');
+          }
         }
         rider.ducking = isDucking;
         if (!rider.grounded && isDucking) {
@@ -1398,11 +1666,11 @@
 
       function spawnObstacle() {
         const roll = Math.random();
-        if (roll < 0.27) {
+        if (roll < 0.25) {
           obstacles.push({ type: 'rock', x: canvas.width + 45, y: GROUND_Y, w: 46, h: 38 });
-        } else if (roll < 0.52) {
+        } else if (roll < 0.48) {
           obstacles.push({ type: 'cactus', x: canvas.width + 45, y: GROUND_Y, w: 36, h: 54 });
-        } else if (roll < 0.78) {
+        } else if (roll < 0.72) {
           const truckColors = ['#e03131', '#1971c2', '#f08c00', '#2f9e44'];
           obstacles.push({
             type: 'truck',
@@ -1415,11 +1683,14 @@
             color: truckColors[Math.floor(Math.random() * truckColors.length)]
           });
         } else {
-          const highAltitude = Math.random() < 0.5;
+          // Cóndores altos (esquivables agachándose con la llama) y cóndores bajos (para saltar o derribar)
+          const highAltitude = Math.random() < 0.65;
+          const baseY = highAltitude ? GROUND_Y - 62 : GROUND_Y - 32;
           obstacles.push({
             type: 'condor',
             x: canvas.width + 50,
-            y: highAltitude ? GROUND_Y - 102 : GROUND_Y - 46,
+            y: baseY,
+            baseY,
             w: 52,
             h: 30,
             wingPhase: Math.random() * Math.PI * 2
@@ -1446,6 +1717,7 @@
       function triggerGameOver() {
         if (state === 'gameover' || state === 'victory' || state === 'victory_cutscene') return;
         state = 'gameover';
+        cancelCornCharge();
         rider.ducking = false;
         btnMobileDuck.classList.remove('pressed');
         updatePauseButtonUI();
@@ -1488,8 +1760,9 @@
       }
 
       function getRiderHitbox() {
-        const h = rider.ducking && rider.grounded ? 48 : 68;
-        const w = 44;
+        const isDucking = rider.ducking && rider.grounded;
+        const h = isDucking ? 38 : 74;
+        const w = isDucking ? 50 : 44;
         return { x: rider.x - w * 0.45, y: rider.y - h, w, h };
       }
 
@@ -1640,6 +1913,30 @@
           return;
         }
 
+        if (cornCharge.active) {
+          if (cornAmmo <= 0) {
+            cancelCornCharge();
+          } else {
+            cornCharge.time = Math.min(MAX_CORN_CHARGE_SEC, cornCharge.time + dt);
+            const ratio = getCornChargeRatio();
+            const step = Math.floor(ratio * 4);
+            if (step > cornCharge.lastTickStep && step < 4) {
+              cornCharge.lastTickStep = step;
+              sfxChargeTick(step);
+            }
+            if (ratio >= 1 && !cornCharge.maxSoundPlayed) {
+              cornCharge.maxSoundPlayed = true;
+              sfxChargeFull();
+              spawnDust(rider.x + 28, rider.y - 54, 10, '#fff3bf');
+            }
+            if (Math.random() < dt * (8 + ratio * 16)) {
+              const chargeY = rider.ducking && rider.grounded ? rider.y - 34 : rider.y - 60;
+              spawnDust(rider.x + 24, chargeY, 1, ratio >= 1 ? '#fff3bf' : '#ffd43b');
+            }
+            updateCornButtonUI();
+          }
+        }
+
         if (!rider.grounded) {
           rider.vy += GRAVITY * dt;
           rider.y += rider.vy * dt;
@@ -1678,7 +1975,7 @@
           if (obs.type === 'truck') obs.wheelPhase += dt * 18;
           if (obs.type === 'condor') {
             obs.wingPhase += dt * 11;
-            obs.y += Math.sin(obs.wingPhase * 0.5) * 28 * dt;
+            obs.y = obs.baseY + Math.sin(obs.wingPhase * 0.6) * 5;
           }
           if (obs.x < -120) obstacles.splice(i, 1);
         }
@@ -1687,10 +1984,9 @@
           const proj = projectiles[pIdx];
           proj.x += proj.vx * dt;
           proj.y += proj.vy * dt;
-          proj.vy += 260 * dt;
-          proj.rot += dt * 14;
+          proj.vy += (proj.gravity || 260) * dt;
+          proj.rot += dt * (14 / Math.sqrt(proj.scale || 1));
 
-          let hitSomething = false;
           const projBox = { x: proj.x - proj.r, y: proj.y - proj.r, w: proj.r * 2, h: proj.r * 2 };
 
           for (let oIdx = obstacles.length - 1; oIdx >= 0; oIdx--) {
@@ -1701,16 +1997,17 @@
               bonusPoints += 100;
               score += 100;
               const explosionColor = obs.type === 'truck' ? obs.color : '#ffd43b';
-              spawnDust(obs.x, obs.y - obs.h * 0.4, 18, explosionColor);
+              const burst = Math.round(14 + (proj.scale || 1) * 5);
+              spawnDust(obs.x, obs.y - obs.h * 0.4, burst, explosionColor);
               spawnDust(obs.x, obs.y - obs.h * 0.4, 10, '#ffffff');
               addPopup(obs.x, obs.y - obs.h - 10, '+100', '#ff8787');
               obstacles.splice(oIdx, 1);
-              hitSomething = true;
-              break;
+              proj.hitsLeft = (proj.hitsLeft || 1) - 1;
+              if (proj.hitsLeft <= 0) break;
             }
           }
 
-          if (hitSomething || proj.x > canvas.width + 60 || proj.y > GROUND_Y + 10) {
+          if ((proj.hitsLeft !== undefined && proj.hitsLeft <= 0) || proj.x > canvas.width + 90 || proj.y - proj.r > GROUND_Y + 25) {
             projectiles.splice(pIdx, 1);
           }
         }
@@ -2202,14 +2499,14 @@
         }
       }
 
-      function drawLlamaOnly(x, y, legSwing = 0, showShadow = true) {
+      function drawLlamaOnly(x, y, legSwing = 0, showShadow = true, ducking = false) {
         ctx.save();
         ctx.translate(x, y);
 
         if (showShadow) {
           ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
           ctx.beginPath();
-          ctx.ellipse(0, 4, 34, 7, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 4, ducking ? 39 : 34, 7, 0, 0, Math.PI * 2);
           ctx.fill();
         }
 
@@ -2217,51 +2514,107 @@
         ctx.lineWidth = 7;
         ctx.lineCap = 'round';
 
-        ctx.beginPath();
-        ctx.moveTo(-14, -22);
-        ctx.lineTo(-14 - legSwing, -2);
-        ctx.stroke();
+        if (ducking) {
+          // Patas dobladas corriendo agachada
+          ctx.beginPath();
+          ctx.moveTo(-15, -13);
+          ctx.lineTo(-22 - legSwing * 0.55, -2);
+          ctx.stroke();
 
-        ctx.beginPath();
-        ctx.moveTo(14, -22);
-        ctx.lineTo(14 + legSwing, -2);
-        ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(15, -13);
+          ctx.lineTo(20 + legSwing * 0.55, -2);
+          ctx.stroke();
 
-        ctx.fillStyle = '#f3d5b5';
-        ctx.beginPath();
-        ctx.ellipse(0, -30, 26, 15, 0, 0, Math.PI * 2);
-        ctx.fill();
+          // Cuerpo agachado más bajo y estilizado
+          ctx.fillStyle = '#f3d5b5';
+          ctx.beginPath();
+          ctx.ellipse(0, -18, 29, 12, 0, 0, Math.PI * 2);
+          ctx.fill();
 
-        ctx.fillStyle = '#d93829';
-        ctx.fillRect(-16, -42, 32, 11);
-        ctx.fillStyle = '#f5b935';
-        ctx.fillRect(-16, -34, 32, 3);
+          // Manta andina acompañando el cuerpo bajo
+          ctx.fillStyle = '#d93829';
+          ctx.fillRect(-17, -28, 34, 9);
+          ctx.fillStyle = '#f5b935';
+          ctx.fillRect(-17, -22, 34, 2.8);
 
-        ctx.fillStyle = '#f3d5b5';
-        ctx.beginPath();
-        ctx.roundRect(12, -62, 14, 34, 7);
-        ctx.fill();
+          // Cuello inclinado hacia adelante y agachado para pasar bajo los cóndores
+          ctx.fillStyle = '#f3d5b5';
+          ctx.save();
+          ctx.translate(18, -20);
+          ctx.rotate(1.08);
+          ctx.beginPath();
+          ctx.roundRect(-6, -24, 12, 26, 6);
+          ctx.fill();
+          ctx.restore();
 
-        ctx.beginPath();
-        ctx.roundRect(14, -68, 22, 14, 6);
-        ctx.fill();
+          // Cabeza baja mirando al frente
+          ctx.beginPath();
+          ctx.roundRect(26, -34, 22, 13, 6);
+          ctx.fill();
 
-        ctx.beginPath();
-        ctx.ellipse(18, -73, 3.5, 8, -0.25, 0, Math.PI * 2);
-        ctx.ellipse(25, -73, 3.5, 8, 0.2, 0, Math.PI * 2);
-        ctx.fill();
+          // Orejas ligeramente hacia atrás para esquivar los pájaros
+          ctx.beginPath();
+          ctx.ellipse(27, -37, 3.2, 7.2, -0.95, 0, Math.PI * 2);
+          ctx.ellipse(33, -37, 3.2, 7.2, -0.65, 0, Math.PI * 2);
+          ctx.fill();
 
-        ctx.fillStyle = '#1b1b1b';
-        ctx.beginPath();
-        ctx.arc(29, -62, 2.3, 0, Math.PI * 2);
-        ctx.fill();
+          // Ojo de la llama
+          ctx.fillStyle = '#1b1b1b';
+          ctx.beginPath();
+          ctx.arc(41, -28, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(-14, -22);
+          ctx.lineTo(-14 - legSwing, -2);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(14, -22);
+          ctx.lineTo(14 + legSwing, -2);
+          ctx.stroke();
+
+          ctx.fillStyle = '#f3d5b5';
+          ctx.beginPath();
+          ctx.ellipse(0, -30, 26, 15, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#d93829';
+          ctx.fillRect(-16, -42, 32, 11);
+          ctx.fillStyle = '#f5b935';
+          ctx.fillRect(-16, -34, 32, 3);
+
+          ctx.fillStyle = '#f3d5b5';
+          ctx.beginPath();
+          ctx.roundRect(12, -62, 14, 34, 7);
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.roundRect(14, -68, 22, 14, 6);
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.ellipse(18, -73, 3.5, 8, -0.25, 0, Math.PI * 2);
+          ctx.ellipse(25, -73, 3.5, 8, 0.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#1b1b1b';
+          ctx.beginPath();
+          ctx.arc(29, -62, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
 
         ctx.restore();
       }
 
-      function drawRiabelOnly(x, y, mounted = false) {
+      function drawRiabelOnly(x, y, mounted = false, ducking = false) {
         ctx.save();
         ctx.translate(x, y);
+        if (mounted && ducking) {
+          ctx.rotate(0.42);
+          ctx.scale(0.95, 0.82);
+        }
 
         const headY = mounted ? -30 : -48;
         const hairWave = mounted
@@ -2363,7 +2716,7 @@
         ctx.arc(4, headY, 1.8, 0, Math.PI * 2);
         ctx.fill();
 
-        if (throwAnimTimer > 0) {
+        if (throwAnimTimer > 0 || cornCharge.active) {
           ctx.strokeStyle = '#e0ac69';
           ctx.lineWidth = 4.2;
           ctx.lineCap = 'round';
@@ -2372,6 +2725,85 @@
           ctx.lineTo(24, headY + 6);
           ctx.stroke();
         }
+        ctx.restore();
+      }
+
+      function drawCornSprite(x, y, scale = 1, rot = 0, pulse = 0) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.scale(scale, scale);
+
+        ctx.fillStyle = scale > 1.5
+          ? `rgba(255, 212, 59, ${0.38 + pulse * 0.22})`
+          : 'rgba(255, 212, 59, 0.35)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 18 + pulse * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffd43b';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 13, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#37b24d';
+        ctx.beginPath();
+        ctx.ellipse(-6, 5, 10, 4.5, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#2b8a3e';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(-2, 3, 10, 0.3, 2.3);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawChargingCornPreview() {
+        if (!cornCharge.active || state !== 'playing') return;
+        const ratio = getCornChargeRatio();
+        const scale = getCornChargeScale();
+        const isDucking = rider.ducking && rider.grounded;
+        const previewX = rider.x + 30 + (scale - 1) * 10;
+        const previewY = Math.min(
+          isDucking ? rider.y - 36 : rider.y - 62,
+          GROUND_Y - 14 * scale
+        );
+        const pulse = Math.abs(Math.sin(worldTime * 14));
+
+        drawCornSprite(previewX, previewY, scale, Math.sin(worldTime * 10) * 0.2, pulse);
+
+        // Barra compacta de recarga sobre Riabel
+        const barW = 68;
+        const barH = 9;
+        const bx = rider.x - barW * 0.5;
+        const by = (isDucking ? rider.y - 56 : rider.y - 98);
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(16, 22, 31, 0.85)';
+        ctx.beginPath();
+        ctx.roundRect(bx, by, barW, barH, 5);
+        ctx.fill();
+
+        ctx.fillStyle = ratio >= 1 ? '#fff3bf' : '#ffd43b';
+        ctx.beginPath();
+        ctx.roundRect(bx + 1.5, by + 1.5, Math.max(0, (barW - 3) * ratio), barH - 3, 4);
+        ctx.fill();
+
+        ctx.strokeStyle = ratio >= 1 ? '#ffd43b' : 'rgba(255, 255, 255, 0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, barW, barH, 5);
+        ctx.stroke();
+
+        ctx.font = '800 11px system-ui, sans-serif';
+        ctx.fillStyle = ratio >= 1 ? '#fff3bf' : '#ffd43b';
+        ctx.strokeStyle = '#141923';
+        ctx.lineWidth = 3;
+        ctx.textAlign = 'center';
+        const txt = `x${scale.toFixed(1)}`;
+        ctx.strokeText(txt, rider.x, by - 4);
+        ctx.fillText(txt, rider.x, by - 4);
         ctx.restore();
       }
 
@@ -2404,11 +2836,11 @@
       function drawRiderAndLlama() {
         if (state === 'victory_cutscene') {
           const jumpingToSummit = !cutscene.riabelDisembarked;
-          drawLlamaOnly(cutscene.llamaX, cutscene.llamaY, jumpingToSummit ? 8 : 0, !jumpingToSummit);
+          drawLlamaOnly(cutscene.llamaX, cutscene.llamaY, jumpingToSummit ? 8 : 0, !jumpingToSummit, false);
           if (!cutscene.riabelDisembarked) {
-            drawRiabelOnly(cutscene.llamaX - 2, cutscene.llamaY - 42, true);
+            drawRiabelOnly(cutscene.llamaX - 2, cutscene.llamaY - 42, true, false);
           } else {
-            drawRiabelOnly(cutscene.riabelX, cutscene.riabelY, false);
+            drawRiabelOnly(cutscene.riabelX, cutscene.riabelY, false, false);
             if (cutscene.speechVisible) {
               drawSpeechBubble(
                 cutscene.riabelX + 10,
@@ -2420,12 +2852,18 @@
           return;
         }
 
-        const bob = rider.grounded ? Math.sin(rider.runCycle * 2) * 2.5 : 0;
+        const isDucking = rider.ducking && rider.grounded;
+        const bob = rider.grounded ? Math.sin(rider.runCycle * 2) * (isDucking ? 1.4 : 2.5) : 0;
         const legSwing = rider.grounded ? Math.sin(rider.runCycle) * 10 : 8;
-        const duckOffset = rider.ducking && rider.grounded ? 14 : 0;
 
-        drawLlamaOnly(rider.x, rider.y + bob, legSwing, rider.grounded);
-        drawRiabelOnly(rider.x - 2, rider.y + bob - 42 + duckOffset, true);
+        drawLlamaOnly(rider.x, rider.y + bob, legSwing, rider.grounded, isDucking);
+        drawRiabelOnly(
+          rider.x + (isDucking ? 2 : -2),
+          rider.y + bob - (isDucking ? 23 : 42),
+          true,
+          isDucking
+        );
+        drawChargingCornPreview();
       }
 
       function drawObstacles() {
@@ -2511,31 +2949,7 @@
 
       function drawProjectiles() {
         for (const proj of projectiles) {
-          ctx.save();
-          ctx.translate(proj.x, proj.y);
-          ctx.rotate(proj.rot);
-
-          ctx.fillStyle = 'rgba(255, 212, 59, 0.35)';
-          ctx.beginPath();
-          ctx.arc(0, 0, 18, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = '#ffd43b';
-          ctx.beginPath();
-          ctx.ellipse(0, 0, 13, 8, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = '#37b24d';
-          ctx.beginPath();
-          ctx.ellipse(-6, 5, 10, 4.5, 0.35, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = '#2b8a3e';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(-2, 3, 10, 0.3, 2.3);
-          ctx.stroke();
-
-          ctx.restore();
+          drawCornSprite(proj.x, proj.y, proj.scale || 1, proj.rot, 0.4);
         }
       }
 
@@ -2643,7 +3057,10 @@
         if (tag === 'INPUT' || tag === 'TEXTAREA') {
           if (e.code === 'Enter' && (state === 'menu' || state === 'gameover' || state === 'victory')) {
             e.preventDefault();
-            resetGame(true);
+            const overlayType = state === 'menu' ? 'start' : 'end';
+            if (validatePlayerIdentity(overlayType)) {
+              resetGame(true);
+            }
           }
           return;
         }
@@ -2656,18 +3073,28 @@
 
         if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
           e.preventDefault();
-          jump();
+          if (!e.repeat) jump();
         } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
           e.preventDefault();
           setDuck(true);
         } else if (e.code === 'KeyE' || e.code === 'Enter') {
           e.preventDefault();
-          throwCornPower();
+          if (!e.repeat) startCornCharge('key');
         }
       });
 
       window.addEventListener('keyup', (e) => {
-        if (e.code === 'ArrowDown' || e.code === 'KeyS') setDuck(false);
+        if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+          setDuck(false);
+        } else if (e.code === 'KeyE' || e.code === 'Enter') {
+          releaseCornCharge('key');
+        }
+      });
+
+      window.addEventListener('blur', () => {
+        cancelCornCharge();
+        setDuck(false);
+        btnMobileDuck.classList.remove('pressed');
       });
 
       document.addEventListener('visibilitychange', () => {
@@ -2689,19 +3116,36 @@
       btnThrowCorn.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
         e.preventDefault();
-        throwCornPower();
+        if (btnThrowCorn.setPointerCapture) {
+          try { btnThrowCorn.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        startCornCharge('pointer', e.pointerId);
       });
+
+      const stopThrowChargePointer = (e) => {
+        if (!cornCharge.active || cornCharge.source !== 'pointer') return;
+        if (cornCharge.pointerId !== null && e.pointerId !== undefined && e.pointerId !== cornCharge.pointerId) return;
+        e.stopPropagation();
+        releaseCornCharge('pointer');
+      };
+
+      btnThrowCorn.addEventListener('pointerup', stopThrowChargePointer);
+      btnThrowCorn.addEventListener('pointercancel', stopThrowChargePointer);
+      window.addEventListener('pointerup', stopThrowChargePointer);
+      window.addEventListener('pointercancel', stopThrowChargePointer);
 
       const startMobileDuck = (e) => {
         e.stopPropagation();
         e.preventDefault();
+        if (btnMobileDuck.setPointerCapture) {
+          try { btnMobileDuck.setPointerCapture(e.pointerId); } catch (_) {}
+        }
         btnMobileDuck.classList.add('pressed');
         setDuck(true);
       };
 
       const stopMobileDuck = (e) => {
         e.stopPropagation();
-        e.preventDefault();
         btnMobileDuck.classList.remove('pressed');
         setDuck(false);
       };
@@ -2709,7 +3153,6 @@
       btnMobileDuck.addEventListener('pointerdown', startMobileDuck);
       btnMobileDuck.addEventListener('pointerup', stopMobileDuck);
       btnMobileDuck.addEventListener('pointercancel', stopMobileDuck);
-      btnMobileDuck.addEventListener('pointerleave', stopMobileDuck);
 
       [btnThrowCorn, btnMobileJump, btnMobileDuck].forEach((btn) => {
         btn.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -2747,23 +3190,44 @@
 
       btnRestart.addEventListener('click', (e) => {
         e.stopPropagation();
-        resetGame(true);
+        if (state === 'menu') {
+          if (validatePlayerIdentity('start')) resetGame(true);
+        } else {
+          resetGame(true);
+        }
       });
 
       btnStart.addEventListener('click', (e) => {
         e.stopPropagation();
-        resetGame(true);
+        if (validatePlayerIdentity('start')) {
+          resetGame(true);
+        }
       });
 
       btnPlayAgain.addEventListener('click', (e) => {
         e.stopPropagation();
-        resetGame(true);
+        if (validatePlayerIdentity('end')) {
+          resetGame(true);
+        }
       });
 
-      playerNameInput.addEventListener('input', () => syncPlayerNameInputs(playerNameInput.value));
-      endPlayerNameInput.addEventListener('input', () => syncPlayerNameInputs(endPlayerNameInput.value));
+      const onStartNameChange = () => {
+        clearNameErrors();
+        syncPlayerNameInputs(playerFirstNameInput.value, playerLastNameInput.value);
+      };
 
-      syncPlayerNameInputs('Riabel');
+      const onEndNameChange = () => {
+        clearNameErrors();
+        syncPlayerNameInputs(endPlayerFirstNameInput.value, endPlayerLastNameInput.value);
+      };
+
+      playerFirstNameInput.addEventListener('input', onStartNameChange);
+      playerLastNameInput.addEventListener('input', onStartNameChange);
+      endPlayerFirstNameInput.addEventListener('input', onEndNameChange);
+      endPlayerLastNameInput.addEventListener('input', onEndNameChange);
+
+      const savedProfile = loadSavedProfile();
+      syncPlayerNameInputs(savedProfile.first, savedProfile.last);
       renderLeaderboards();
       updateBestHud();
       loadRemoteScoresSilently();

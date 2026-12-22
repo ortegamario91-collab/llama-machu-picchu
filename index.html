@@ -49,13 +49,22 @@
       max-width: 980px;
       height: 100vh;
       height: 100dvh;
-      max-height: 620px;
+      max-height: 700px;
       display: flex;
       flex-direction: column;
       border-radius: 14px;
       overflow: hidden;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
       border: 2px solid rgba(245, 185, 53, 0.35);
+      background: #1b2838;
+    }
+
+    .stage-area {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
       background: #1b2838;
     }
 
@@ -69,12 +78,12 @@
 
     .top-ui {
       position: absolute;
-      top: 10px;
-      left: 12px;
-      right: 12px;
+      top: 8px;
+      left: 10px;
+      right: 10px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
       pointer-events: none;
       z-index: 10;
     }
@@ -83,13 +92,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
     .hud-group {
       display: flex;
-      gap: 7px;
+      gap: 6px;
       flex-wrap: wrap;
       align-items: center;
     }
@@ -98,14 +107,14 @@
       background: rgba(16, 22, 31, 0.82);
       backdrop-filter: blur(6px);
       border: 1px solid rgba(255, 255, 255, 0.16);
-      padding: 6px 11px;
+      padding: 5px 10px;
       border-radius: 999px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.25px;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     }
 
@@ -116,7 +125,7 @@
 
     .hud-controls {
       display: flex;
-      gap: 7px;
+      gap: 6px;
       pointer-events: auto;
       flex-wrap: wrap;
     }
@@ -126,8 +135,8 @@
       color: var(--text-light);
       border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 12px;
+      padding: 5px 10px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.12s ease, background 0.15s ease;
@@ -147,60 +156,60 @@
     .controls-reminder {
       align-self: center;
       pointer-events: none;
-      background: rgba(16, 22, 31, 0.82);
+      background: rgba(16, 22, 31, 0.78);
       backdrop-filter: blur(6px);
-      border: 1px solid rgba(245, 185, 53, 0.42);
-      border-radius: 10px;
-      padding: 5px 14px;
-      font-size: 12px;
+      border: 1px solid rgba(245, 185, 53, 0.38);
+      border-radius: 9px;
+      padding: 4px 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--text-light);
       display: flex;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
       justify-content: center;
       align-items: center;
       text-align: center;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
     }
 
     .controls-reminder span strong {
       color: var(--accent-gold);
     }
 
+    /* Barra inferior dedicada fuera del canvas para que los botones nunca tapen el área de juego */
     .action-buttons {
-      position: absolute;
-      bottom: 16px;
-      right: 16px;
-      left: 16px;
+      flex: 0 0 auto;
+      width: 100%;
+      padding: 8px 14px 10px;
+      background: linear-gradient(180deg, #5c3a1a 0%, #2a1b0e 100%);
+      border-top: 2px solid rgba(245, 185, 53, 0.35);
       z-index: 12;
       display: flex;
       justify-content: space-between;
-      align-items: flex-end;
+      align-items: center;
       gap: 12px;
-      pointer-events: none;
     }
 
     .right-action-stack {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 6px;
       align-items: stretch;
-      pointer-events: none;
     }
 
     .action-btn {
       pointer-events: auto;
       touch-action: none;
-      border-radius: 18px;
-      padding: 16px 24px;
-      min-height: 60px;
-      min-width: 156px;
-      font-size: 16px;
+      border-radius: 12px;
+      padding: 8px 16px;
+      min-height: 38px;
+      min-width: 124px;
+      font-size: 13px;
       font-weight: 900;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.45px;
       cursor: pointer;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
       transition: transform 0.08s ease, filter 0.1s ease;
       white-space: nowrap;
       display: flex;
@@ -217,57 +226,64 @@
     .throw-btn {
       background: linear-gradient(180deg, #51cf66 0%, #2b8a3e 100%);
       color: #ffffff;
-      border: 2.5px solid #d3f9d8;
-      min-height: 66px;
-      padding: 18px 24px;
+      border: 2px solid #d3f9d8;
+      min-height: 44px;
+      padding: 10px 16px;
     }
 
     .jump-btn {
       background: linear-gradient(180deg, #ffd05b 0%, #e09b16 100%);
       color: #1c1404;
-      border: 2.5px solid #fff3c4;
+      border: 2px solid #fff3c4;
     }
 
     .duck-btn {
       background: linear-gradient(180deg, #4dabf7 0%, #1971c2 100%);
       color: #ffffff;
-      border: 2.5px solid #d0ebff;
+      border: 2px solid #d0ebff;
     }
 
     @media (max-width: 720px) {
+      .game-wrapper {
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        max-height: none;
+      }
       .top-ui {
-        top: 8px;
-        left: 8px;
-        right: 8px;
-        gap: 5px;
+        top: 6px;
+        left: 6px;
+        right: 6px;
+        gap: 4px;
       }
       .hud-pill {
-        padding: 4px 8px;
-        font-size: 11px;
+        padding: 3px 7px;
+        font-size: 10.5px;
       }
       .icon-btn {
         padding: 4px 8px;
-        font-size: 11px;
+        font-size: 10.5px;
       }
       .controls-reminder {
-        font-size: 10.5px;
-        padding: 4px 10px;
-        gap: 8px;
+        font-size: 10px;
+        padding: 3px 8px;
+        gap: 6px;
       }
       .action-buttons {
-        bottom: 12px;
-        left: 12px;
-        right: 12px;
+        padding: 7px 10px 9px;
+      }
+      .right-action-stack {
+        gap: 5px;
       }
       .action-btn {
-        padding: 15px 18px;
-        min-height: 58px;
-        min-width: 136px;
-        font-size: 15px;
+        padding: 7px 12px;
+        min-height: 36px;
+        min-width: 112px;
+        font-size: 12.5px;
       }
       .throw-btn {
-        min-height: 64px;
-        padding: 16px 18px;
+        min-height: 42px;
+        padding: 8px 13px;
       }
     }
 
@@ -530,32 +546,34 @@
 </head>
 <body>
   <div class="game-wrapper">
-    <div class="top-ui">
-      <div class="hud">
-        <div class="hud-group">
-          <div class="hud-pill">Jinete: <span class="val" id="hudPlayer">Riabel</span></div>
-          <div class="hud-pill">Puntos: <span class="val" id="hudScore">0</span></div>
-          <div class="hud-pill">Récord: <span class="val" id="hudBest">0</span></div>
-          <div class="hud-pill">Choclos: <span class="val" id="hudAmmo">5</span></div>
-          <div class="hud-pill">Machu Picchu: <span class="val" id="hudDist">0 / 1500 m</span></div>
+    <div class="stage-area">
+      <div class="top-ui">
+        <div class="hud">
+          <div class="hud-group">
+            <div class="hud-pill">Jinete: <span class="val" id="hudPlayer">Riabel</span></div>
+            <div class="hud-pill">Puntos: <span class="val" id="hudScore">0</span></div>
+            <div class="hud-pill">Récord: <span class="val" id="hudBest">0</span></div>
+            <div class="hud-pill">Choclos: <span class="val" id="hudAmmo">5</span></div>
+            <div class="hud-pill">Machu Picchu: <span class="val" id="hudDist">0 / 1500 m</span></div>
+          </div>
+          <div class="hud-controls">
+            <button class="icon-btn" id="btnPause" type="button" aria-label="Pausar juego">Pausa</button>
+            <button class="icon-btn" id="btnMusic" type="button" aria-label="Alternar música cusqueña">Música: ON</button>
+            <button class="icon-btn" id="btnSound" type="button" aria-label="Alternar efectos">Efectos: ON</button>
+            <button class="icon-btn" id="btnRestart" type="button" aria-label="Reiniciar juego">Reiniciar</button>
+          </div>
         </div>
-        <div class="hud-controls">
-          <button class="icon-btn" id="btnPause" type="button" aria-label="Pausar juego">Pausa</button>
-          <button class="icon-btn" id="btnMusic" type="button" aria-label="Alternar música cusqueña">Música: ON</button>
-          <button class="icon-btn" id="btnSound" type="button" aria-label="Alternar efectos">Efectos: ON</button>
-          <button class="icon-btn" id="btnRestart" type="button" aria-label="Reiniciar juego">Reiniciar</button>
+
+        <div class="controls-reminder">
+          <span><strong>Saltar x2:</strong> Espacio / ↑ / W</span>
+          <span><strong>Agacharse:</strong> ↓ / S</span>
+          <span><strong>Lanzar choclo:</strong> E / Enter</span>
+          <span><strong>Pausa:</strong> P</span>
         </div>
       </div>
 
-      <div class="controls-reminder">
-        <span><strong>Saltar x2:</strong> Espacio / ↑ / W</span>
-        <span><strong>Agacharse:</strong> ↓ / S</span>
-        <span><strong>Lanzar choclo:</strong> E / Enter</span>
-        <span><strong>Pausa:</strong> P</span>
-      </div>
+      <canvas id="gameCanvas" width="980" height="620"></canvas>
     </div>
-
-    <canvas id="gameCanvas" width="980" height="620"></canvas>
 
     <div class="action-buttons">
       <button class="action-btn throw-btn" id="btnThrowCorn" type="button">LANZAR CHOCLO (E)</button>
@@ -721,7 +739,7 @@
       const statBonus = document.getElementById('statBonus');
 
       const GOAL_METERS = 1500;
-      const GROUND_Y = 505;
+      const GROUND_Y = 540;
       const GRAVITY = 2350;
       const JUMP_VELOCITY = -790;
       const DOUBLE_JUMP_VELOCITY = -690;
@@ -1149,10 +1167,10 @@
         llamaStartX: 155,
         llamaStartY: GROUND_Y,
         llamaTargetX: 688,
-        llamaTargetY: 344,
+        llamaTargetY: GROUND_Y - 161,
         riabelDisembarked: false,
         riabelX: 616,
-        riabelY: 344,
+        riabelY: GROUND_Y - 161,
         speechVisible: false,
         nextCornTimer: 0.35,
         heartTimer: 0.1,
@@ -1179,9 +1197,9 @@
       let floatingPopups = [];
 
       const clouds = [
-        { x: 140, y: 92, scale: 0.9, spd: 18 },
-        { x: 470, y: 74, scale: 1.15, spd: 14 },
-        { x: 790, y: 102, scale: 0.8, spd: 22 }
+        { x: 140, y: 150, scale: 0.9, spd: 18 },
+        { x: 470, y: 132, scale: 1.15, spd: 14 },
+        { x: 790, y: 162, scale: 0.8, spd: 22 }
       ];
 
       function updatePauseButtonUI() {
@@ -1517,7 +1535,7 @@
           cutscene.heartTimer -= dt;
           if (cutscene.heartTimer <= 0) {
             cutscene.heartTimer = 0.55;
-            addPopup(783 + (Math.random() - 0.5) * 24, 286, '♥', '#ff6b6b');
+            addPopup(783 + (Math.random() - 0.5) * 24, GROUND_Y - 219, '♥', '#ff6b6b');
           }
 
           if (remainingCornToReward > 0) {
@@ -1582,7 +1600,7 @@
           c.x -= (c.spd + (state === 'playing' ? speed * 0.06 : 0)) * dt;
           if (c.x < -120) {
             c.x = canvas.width + 120;
-            c.y = 70 + Math.random() * 50;
+            c.y = 128 + Math.random() * 52;
           }
         }
 
@@ -2053,21 +2071,22 @@
         ctx.fillStyle = skyGrad;
         ctx.fillRect(0, 0, canvas.width, GROUND_Y);
 
+        // Sol (Inti) posicionado debajo del HUD superior para que siempre luzca despejado
         ctx.save();
-        ctx.translate(855, 112);
+        ctx.translate(860, 175);
         ctx.strokeStyle = 'rgba(255, 212, 59, 0.85)';
         ctx.lineWidth = 3.5;
         ctx.lineCap = 'round';
         for (let i = 0; i < 12; i++) {
           const ang = (i * Math.PI) / 6 + worldTime * 0.15;
           ctx.beginPath();
-          ctx.moveTo(Math.cos(ang) * 37, Math.sin(ang) * 37);
-          ctx.lineTo(Math.cos(ang) * 48, Math.sin(ang) * 48);
+          ctx.moveTo(Math.cos(ang) * 34, Math.sin(ang) * 34);
+          ctx.lineTo(Math.cos(ang) * 44, Math.sin(ang) * 44);
           ctx.stroke();
         }
         ctx.fillStyle = '#ffd166';
         ctx.beginPath();
-        ctx.arc(0, 0, 31, 0, Math.PI * 2);
+        ctx.arc(0, 0, 29, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
@@ -2090,19 +2109,19 @@
           const baseX = i * 480 - parallaxFar;
           ctx.beginPath();
           ctx.moveTo(baseX, GROUND_Y);
-          ctx.lineTo(baseX + 160, 245);
+          ctx.lineTo(baseX + 160, GROUND_Y - 260);
           ctx.lineTo(baseX + 330, GROUND_Y);
           ctx.closePath();
           ctx.fill();
 
           ctx.fillStyle = '#f8f9fa';
           ctx.beginPath();
-          ctx.moveTo(baseX + 160, 245);
-          ctx.lineTo(baseX + 124, 308);
-          ctx.lineTo(baseX + 144, 296);
-          ctx.lineTo(baseX + 160, 312);
-          ctx.lineTo(baseX + 178, 297);
-          ctx.lineTo(baseX + 196, 308);
+          ctx.moveTo(baseX + 160, GROUND_Y - 260);
+          ctx.lineTo(baseX + 124, GROUND_Y - 197);
+          ctx.lineTo(baseX + 144, GROUND_Y - 209);
+          ctx.lineTo(baseX + 160, GROUND_Y - 193);
+          ctx.lineTo(baseX + 178, GROUND_Y - 208);
+          ctx.lineTo(baseX + 196, GROUND_Y - 197);
           ctx.closePath();
           ctx.fill();
           ctx.fillStyle = '#4c6ef5';
@@ -2117,7 +2136,7 @@
           const baseX = i * 320 - parallaxMid;
           ctx.beginPath();
           ctx.moveTo(baseX, GROUND_Y);
-          ctx.lineTo(baseX + 110, 424);
+          ctx.lineTo(baseX + 110, GROUND_Y - 81);
           ctx.lineTo(baseX + 240, GROUND_Y);
           ctx.closePath();
           ctx.fill();
@@ -2131,7 +2150,7 @@
         const stripeOffset = (distanceMeters * 28) % 64;
         ctx.fillStyle = '#adb5bd';
         for (let x = -stripeOffset; x < canvas.width + 64; x += 64) {
-          ctx.fillRect(x, GROUND_Y + 22, 38, 9);
+          ctx.fillRect(x, GROUND_Y + 24, 38, 9);
         }
       }
 

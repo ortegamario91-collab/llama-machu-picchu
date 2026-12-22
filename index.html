@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -21,6 +21,11 @@
       -webkit-user-select: none;
       -webkit-touch-callout: none;
       touch-action: manipulation;
+    }
+
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
     }
 
     html, body {
@@ -131,6 +136,12 @@
     .icon-btn:hover {
       background: rgba(34, 45, 62, 0.95);
       transform: translateY(-1px);
+    }
+
+    .icon-btn.pause-active {
+      background: rgba(245, 185, 53, 0.28);
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
     }
 
     .controls-reminder {
@@ -268,7 +279,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 20;
+      z-index: 30;
       padding: 16px;
       overflow-y: auto;
     }
@@ -282,12 +293,16 @@
       border: 1px solid rgba(245, 185, 53, 0.45);
       border-radius: 18px;
       padding: 20px 24px;
-      max-width: 560px;
+      max-width: 540px;
       width: 100%;
       text-align: center;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
       max-height: 92vh;
       overflow-y: auto;
+    }
+
+    .card.compact {
+      max-width: 380px;
     }
 
     .badge {
@@ -336,101 +351,18 @@
 
     .name-box input {
       width: 100%;
-      padding: 9px 12px;
+      padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.22);
       background: rgba(10, 14, 21, 0.85);
       color: #fff;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
       outline: none;
     }
 
     .name-box input:focus {
       border-color: var(--accent-gold);
-    }
-
-    details.gh-panel {
-      margin: 10px 0 12px;
-      background: rgba(10, 14, 21, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      padding: 8px 12px;
-      text-align: left;
-    }
-
-    details.gh-panel summary {
-      cursor: pointer;
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--accent-gold);
-      list-style: none;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .gh-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .gh-field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .gh-field.full {
-      grid-column: 1 / -1;
-    }
-
-    .gh-field label {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-
-    .gh-field input {
-      padding: 7px 9px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(18, 25, 36, 0.95);
-      color: #fff;
-      font-size: 12.5px;
-      outline: none;
-    }
-
-    .gh-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      margin-top: 8px;
-      flex-wrap: wrap;
-    }
-
-    .secondary-btn {
-      background: rgba(255, 255, 255, 0.1);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .secondary-btn:hover {
-      background: rgba(255, 255, 255, 0.18);
-    }
-
-    .sync-status {
-      font-size: 11.5px;
-      color: #7ee787;
-      margin-top: 6px;
-      min-height: 16px;
     }
 
     .controls-hint {
@@ -486,6 +418,8 @@
       flex-direction: column;
       gap: 5px;
       font-size: 12.5px;
+      max-height: 148px;
+      overflow-y: auto;
     }
 
     .leaderboard-item {
@@ -531,8 +465,8 @@
       color: #191204;
       border: none;
       border-radius: 12px;
-      padding: 11px 22px;
-      font-size: 15px;
+      padding: 13px 22px;
+      font-size: 16px;
       font-weight: 800;
       cursor: pointer;
       width: 100%;
@@ -547,6 +481,23 @@
 
     .primary-btn:active {
       transform: translateY(1px);
+    }
+
+    .secondary-wide-btn {
+      margin-top: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      padding: 11px 22px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .secondary-wide-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
     }
 
     .stats-grid {
@@ -575,20 +526,6 @@
       margin-top: 2px;
       font-variant-numeric: tabular-nums;
     }
-
-    .clear-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-size: 11px;
-      text-decoration: underline;
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .clear-btn:hover {
-      color: #fff;
-    }
   </style>
 </head>
 <body>
@@ -603,6 +540,7 @@
           <div class="hud-pill">Machu Picchu: <span class="val" id="hudDist">0 / 1500 m</span></div>
         </div>
         <div class="hud-controls">
+          <button class="icon-btn" id="btnPause" type="button" aria-label="Pausar juego">Pausa</button>
           <button class="icon-btn" id="btnMusic" type="button" aria-label="Alternar música cusqueña">Música: ON</button>
           <button class="icon-btn" id="btnSound" type="button" aria-label="Alternar efectos">Efectos: ON</button>
           <button class="icon-btn" id="btnRestart" type="button" aria-label="Reiniciar juego">Reiniciar</button>
@@ -613,6 +551,7 @@
         <span><strong>Saltar x2:</strong> Espacio / ↑ / W</span>
         <span><strong>Agacharse:</strong> ↓ / S</span>
         <span><strong>Lanzar choclo:</strong> E / Enter</span>
+        <span><strong>Pausa:</strong> P</span>
       </div>
     </div>
 
@@ -632,44 +571,14 @@
         <h1>Riabel y la Llama a Machu Picchu</h1>
         <p>
           Cabalga con <strong>Riabel</strong> hacia las montañas sagradas de piedra y oro de
-          <strong>Machu Picchu</strong>. Al llegar, cada choclo restante vale <strong>+500 pts</strong>.
+          <strong>Machu Picchu</strong>, donde <strong>Mario</strong> la espera en la cima.
+          Al llegar, cada choclo restante vale <strong>+500 pts</strong>.
         </p>
 
         <div class="name-box">
-          <label for="playerNameInput">Tu nombre para guardar puntaje</label>
+          <label for="playerNameInput">Tu nombre</label>
           <input id="playerNameInput" type="text" maxlength="20" value="Riabel" placeholder="Escribe tu nombre" />
         </div>
-
-        <details class="gh-panel" id="ghPanelStart">
-          <summary>Guardar puntajes en GitHub (opcional)</summary>
-          <div class="gh-grid">
-            <div class="gh-field">
-              <label for="ghOwner">Usuario / Dueño GitHub</label>
-              <input id="ghOwner" type="text" placeholder="ej. ortegamario91-collab" />
-            </div>
-            <div class="gh-field">
-              <label for="ghRepo">Repositorio</label>
-              <input id="ghRepo" type="text" placeholder="ej. llama-machu-picchu" />
-            </div>
-            <div class="gh-field">
-              <label for="ghPath">Ruta del archivo JSON</label>
-              <input id="ghPath" type="text" value="scores.json" />
-            </div>
-            <div class="gh-field">
-              <label for="ghBranch">Rama</label>
-              <input id="ghBranch" type="text" value="main" />
-            </div>
-            <div class="gh-field full">
-              <label for="ghToken">Token de GitHub (PAT con permiso Contents: Read & Write)</label>
-              <input id="ghToken" type="password" placeholder="ghp_... o github_pat_..." />
-            </div>
-          </div>
-          <div class="gh-actions">
-            <button class="secondary-btn" id="btnSaveGhConfig" type="button">Guardar config</button>
-            <button class="secondary-btn" id="btnPullGhScores" type="button">Cargar desde GitHub</button>
-          </div>
-          <div class="sync-status" id="ghStatusStart"></div>
-        </details>
 
         <div class="controls-hint">
           <div class="hint-item">
@@ -693,12 +602,21 @@
         <div class="leaderboard">
           <div class="leaderboard-title">
             <span>Mejores puntajes</span>
-            <button class="clear-btn" id="btnClearScoresStart" type="button">Borrar local</button>
           </div>
           <ul class="leaderboard-list" id="startLeaderboard"></ul>
         </div>
 
         <button class="primary-btn" id="btnStart" type="button">Comenzar aventura</button>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="pauseOverlay">
+      <div class="card compact">
+        <div class="badge">Pausa</div>
+        <h1>Juego en pausa</h1>
+        <p>Riabel y su llama están tomando un respiro en el camino a Machu Picchu.</p>
+        <button class="primary-btn" id="btnResume" type="button">Continuar</button>
+        <button class="secondary-wide-btn" id="btnPauseRestart" type="button">Reiniciar partida</button>
       </div>
     </div>
 
@@ -728,12 +646,9 @@
           </div>
         </div>
 
-        <div class="sync-status" id="ghStatusEnd"></div>
-
         <div class="leaderboard">
           <div class="leaderboard-title">
             <span>Tabla de récords</span>
-            <button class="clear-btn" id="btnClearScoresEnd" type="button">Borrar local</button>
           </div>
           <ul class="leaderboard-list" id="endLeaderboard"></ul>
         </div>
@@ -745,15 +660,65 @@
 
   <script>
     (() => {
+      // ============================================================
+      // CONFIGURACIÓN SILENCIOSA DE PUNTAJES EN TU REPOSITORIO GITHUB
+      // ============================================================
+      const REPO_CONFIG = {
+        owner: 'ortegamario91-collab',
+        repo: 'llama-machu-picchu',
+        path: 'scores.json',
+        branch: 'main',
+        // Pega aquí la URL de tu Google Apps Script si la configuraste:
+        bridgeUrl: ''
+      };
+
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
+
+      if (!ctx.roundRect) {
+        ctx.roundRect = function (x, y, w, h, r) {
+          const radius = typeof r === 'number' ? Math.min(r, w / 2, h / 2) : 0;
+          this.moveTo(x + radius, y);
+          this.arcTo(x + w, y, x + w, y + h, radius);
+          this.arcTo(x + w, y + h, x, y + h, radius);
+          this.arcTo(x, y + h, x, y, radius);
+          this.arcTo(x, y, x + w, y, radius);
+          this.closePath();
+          return this;
+        };
+      }
 
       const hudPlayer = document.getElementById('hudPlayer');
       const hudScore = document.getElementById('hudScore');
       const hudBest = document.getElementById('hudBest');
       const hudAmmo = document.getElementById('hudAmmo');
       const hudDist = document.getElementById('hudDist');
+      const btnPause = document.getElementById('btnPause');
       const btnMusic = document.getElementById('btnMusic');
       const btnSound = document.getElementById('btnSound');
       const btnRestart = document.getElementById('btnRestart');
-      const btnMobileJump = document.getElementById('btnMobileJump'
+      const btnMobileJump = document.getElementById('btnMobileJump');
+      const btnMobileDuck = document.getElementById('btnMobileDuck');
+      const btnThrowCorn = document.getElementById('btnThrowCorn');
+
+      const startOverlay = document.getElementById('startOverlay');
+      const pauseOverlay = document.getElementById('pauseOverlay');
+      const endOverlay = document.getElementById('endOverlay');
+      const btnStart = document.getElementById('btnStart');
+      const btnResume = document.getElementById('btnResume');
+      const btnPauseRestart = document.getElementById('btnPauseRestart');
+      const btnPlayAgain = document.getElementById('btnPlayAgain');
+      const playerNameInput = document.getElementById('playerNameInput');
+      const endPlayerNameInput = document.getElementById('endPlayerNameInput');
+      const startLeaderboard = document.getElementById('startLeaderboard');
+      const endLeaderboard = document.getElementById('endLeaderboard');
+
+      const endBadge = document.getElementById('endBadge');
+      const endTitle = document.getElementById('endTitle');
+      const endSubtitle = document.getElementById('endSubtitle');
+      const statScore = document.getElementById('statScore');
+      const statDist = document.getElementById('statDist');
+      const statBonus = document.getElementById('statBonus');
+
+      const GOAL_METERS = 1500;
+      const GROUND_Y

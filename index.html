@@ -1758,9 +1758,9 @@
       }
 
       function drawFlag(x, y, type) {
-        const poleH = 38;
-        const flagW = 28;
-        const flagH = 19;
+        const poleH = 40;
+        const flagW = 32;
+        const flagH = 21;
         const wave = Math.sin(worldTime * 6 + (type === 'cusco' ? 1.4 : 0)) * 2.2;
 
         ctx.save();
@@ -1798,6 +1798,7 @@
             ctx.fill();
           }
         } else {
+          // Bandera oficial de Cusco (7 franjas + Escudo del Sol de Echenique al centro)
           const stripes = ['#e03131', '#fd7e14', '#ffd43b', '#2f9e44', '#4dabf7', '#1c7ed6', '#7950f2'];
           const sh = flagH / stripes.length;
           for (let i = 0; i < stripes.length; i++) {
@@ -1811,6 +1812,53 @@
             ctx.closePath();
             ctx.fill();
           }
+
+          // Escudo del Sol (Sol de Echenique) centrado sobre la bandera de Cusco
+          const cx = flagW * 0.5;
+          const cy = topY + flagH * 0.5 + wave * 0.5;
+          ctx.save();
+          ctx.translate(cx, cy);
+
+          // Sombra/contorno oscuro suave para que el escudo dorado resalte sobre las franjas
+          ctx.fillStyle = 'rgba(42, 24, 4, 0.72)';
+          ctx.beginPath();
+          ctx.arc(0, 0, 7.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Rayos dorados del Sol de Echenique
+          ctx.strokeStyle = '#ffd43b';
+          ctx.lineWidth = 1.4;
+          ctx.lineCap = 'round';
+          for (let r = 0; r < 12; r++) {
+            const ang = (r * Math.PI) / 6;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ang) * 4.2, Math.sin(ang) * 4.2);
+            ctx.lineTo(Math.cos(ang) * 6.9, Math.sin(ang) * 6.9);
+            ctx.stroke();
+          }
+
+          // Disco dorado principal del escudo
+          ctx.fillStyle = '#fcc419';
+          ctx.strokeStyle = '#5c3700';
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.arc(0, 0, 4.7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Anillo interior grabado y núcleo solar
+          ctx.strokeStyle = '#7a4b00';
+          ctx.lineWidth = 0.75;
+          ctx.beginPath();
+          ctx.arc(0, 0, 3.0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = '#fff3bf';
+          ctx.beginPath();
+          ctx.arc(0, 0, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
         }
 
         ctx.strokeStyle = 'rgba(20, 25, 35, 0.55)';
@@ -1969,8 +2017,8 @@
         ctx.closePath();
         ctx.fill();
 
-        drawFlag(58, -242, 'peru');
-        drawFlag(92, -237, 'cusco');
+        drawFlag(54, -242, 'peru');
+        drawFlag(93, -237, 'cusco');
 
         ctx.fillStyle = '#37b24d';
         ctx.beginPath();

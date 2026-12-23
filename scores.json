@@ -1,5 +1,13 @@
 [
   {
+    "id": "1798003545730_ntzoj",
+    "name": "1 1",
+    "score": 30701,
+    "meters": 1500,
+    "won": true,
+    "date": "23 dic"
+  },
+  {
     "id": "1798003220645_045a2",
     "name": "1 1",
     "score": 29601,
@@ -148,14 +156,6 @@
     "name": "1 1",
     "score": 16696,
     "meters": 1150,
-    "won": false,
-    "date": "23 dic"
-  },
-  {
-    "id": "1798003166146_7r7bw",
-    "name": "1 1",
-    "score": 16262,
-    "meters": 1106,
     "won": false,
     "date": "23 dic"
   }

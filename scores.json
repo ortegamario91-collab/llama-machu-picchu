@@ -16,6 +16,14 @@
     "date": "23 dic"
   },
   {
+    "id": "1798003455023_g7tx5",
+    "name": "1 1",
+    "score": 29301,
+    "meters": 1500,
+    "won": true,
+    "date": "23 dic"
+  },
+  {
     "id": "1797968333582_hfxnz",
     "name": "Oscar o",
     "score": 29010,
@@ -148,14 +156,6 @@
     "name": "1 1",
     "score": 16262,
     "meters": 1106,
-    "won": false,
-    "date": "23 dic"
-  },
-  {
-    "id": "1798002992545_21kcn",
-    "name": "1 1",
-    "score": 16138,
-    "meters": 1094,
     "won": false,
     "date": "23 dic"
   }

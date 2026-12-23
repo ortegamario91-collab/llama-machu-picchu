@@ -64,6 +64,14 @@
     "date": "23 dic"
   },
   {
+    "id": "1798003126719_28g6j",
+    "name": "1 1",
+    "score": 27601,
+    "meters": 1500,
+    "won": true,
+    "date": "23 dic"
+  },
+  {
     "id": "1798002671872_yb399",
     "name": "1 1",
     "score": 19788,
@@ -148,14 +156,6 @@
     "name": "1 1",
     "score": 11376,
     "meters": 878,
-    "won": false,
-    "date": "23 dic"
-  },
-  {
-    "id": "1798002409078_y370r",
-    "name": "1 1",
-    "score": 6179,
-    "meters": 448,
     "won": false,
     "date": "23 dic"
   }

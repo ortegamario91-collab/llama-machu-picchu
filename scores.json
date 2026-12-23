@@ -120,6 +120,14 @@
     "date": "23 dic"
   },
   {
+    "id": "1798003166146_7r7bw",
+    "name": "1 1",
+    "score": 16262,
+    "meters": 1106,
+    "won": false,
+    "date": "23 dic"
+  },
+  {
     "id": "1798002992545_21kcn",
     "name": "1 1",
     "score": 16138,
@@ -150,13 +158,5 @@
     "meters": 915,
     "won": false,
     "date": "22 dic"
-  },
-  {
-    "id": "1798002885488_u1epi",
-    "name": "1 1",
-    "score": 11376,
-    "meters": 878,
-    "won": false,
-    "date": "23 dic"
   }
 ]

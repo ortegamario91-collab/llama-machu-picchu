@@ -1,5 +1,13 @@
 [
   {
+    "id": "1798003220645_045a2",
+    "name": "1 1",
+    "score": 29601,
+    "meters": 1500,
+    "won": true,
+    "date": "23 dic"
+  },
+  {
     "id": "1798002796947_f6gpa",
     "name": "1 1",
     "score": 29301,
@@ -150,13 +158,5 @@
     "meters": 1159,
     "won": false,
     "date": "23 dic"
-  },
-  {
-    "id": "1797968268710_hiu51",
-    "name": "Oscar o",
-    "score": 13955,
-    "meters": 915,
-    "won": false,
-    "date": "22 dic"
   }
 ]

@@ -380,22 +380,10 @@
     .name-box {
       display: flex;
       flex-direction: column;
-      align-items: stretch;
+      align-items: flex-start;
       gap: 6px;
       margin: 10px 0 12px;
       text-align: left;
-    }
-
-    .name-row {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    .name-field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
     }
 
     .name-box label {
@@ -412,26 +400,13 @@
       border: 1px solid rgba(255, 255, 255, 0.22);
       background: rgba(10, 14, 21, 0.85);
       color: #fff;
-      font-size: 14.5px;
+      font-size: 15px;
       font-weight: 700;
       outline: none;
     }
 
     .name-box input:focus {
       border-color: var(--accent-gold);
-    }
-
-    .name-box input.input-error {
-      border-color: #ff6b6b;
-      box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.25);
-    }
-
-    .form-error {
-      font-size: 12px;
-      font-weight: 700;
-      color: #ff8787;
-      min-height: 16px;
-      margin-top: 2px;
     }
 
     .controls-hint {
@@ -647,17 +622,8 @@
         </p>
 
         <div class="name-box">
-          <div class="name-row">
-            <div class="name-field">
-              <label for="playerFirstNameInput">Nombre</label>
-              <input id="playerFirstNameInput" type="text" maxlength="20" placeholder="Ej. Ana" autocomplete="given-name" />
-            </div>
-            <div class="name-field">
-              <label for="playerLastNameInput">Apellido</label>
-              <input id="playerLastNameInput" type="text" maxlength="20" placeholder="Ej. García" autocomplete="family-name" />
-            </div>
-          </div>
-          <div class="form-error" id="startNameError"></div>
+          <label for="playerNameInput">Tu nombre (opcional)</label>
+          <input id="playerNameInput" type="text" maxlength="25" placeholder="Escribe tu nombre o juega con el default" />
         </div>
 
         <div class="controls-hint">
@@ -681,7 +647,7 @@
 
         <div class="leaderboard">
           <div class="leaderboard-title">
-            <span>Mejores puntajes</span>
+            <span>Tus mejores puntajes (local)</span>
           </div>
           <ul class="leaderboard-list" id="startLeaderboard"></ul>
         </div>
@@ -707,17 +673,8 @@
         <p id="endSubtitle">Riabel y su llama están listos para intentarlo de nuevo.</p>
 
         <div class="name-box">
-          <div class="name-row">
-            <div class="name-field">
-              <label for="endPlayerFirstNameInput">Nombre</label>
-              <input id="endPlayerFirstNameInput" type="text" maxlength="20" placeholder="Ej. Ana" autocomplete="given-name" />
-            </div>
-            <div class="name-field">
-              <label for="endPlayerLastNameInput">Apellido</label>
-              <input id="endPlayerLastNameInput" type="text" maxlength="20" placeholder="Ej. García" autocomplete="family-name" />
-            </div>
-          </div>
-          <div class="form-error" id="endNameError"></div>
+          <label for="endPlayerNameInput">Tu nombre (opcional)</label>
+          <input id="endPlayerNameInput" type="text" maxlength="25" placeholder="Escribe tu nombre o juega con el default" />
         </div>
 
         <div class="stats-grid">
@@ -737,7 +694,7 @@
 
         <div class="leaderboard">
           <div class="leaderboard-title">
-            <span>Tabla de récords</span>
+            <span>Tus récords locales</span>
           </div>
           <ul class="leaderboard-list" id="endLeaderboard"></ul>
         </div>
@@ -758,7 +715,7 @@
         path: 'scores.json',
         branch: 'main',
         // Si configuraste Google Apps Script, pega aquí su URL entre comillas:
-        bridgeUrl: 'https://script.google.com/macros/s/AKfycbxSEQIVIOTlPcksdB61BFwRqQSg0v0V5dquccIjPH1YFrUII5Vrx8AVo8py6v056lMC/exec'
+        bridgeUrl: ''
       };
 
       const canvas = document.getElementById('gameCanvas');
@@ -799,12 +756,8 @@
       const btnResume = document.getElementById('btnResume');
       const btnPauseRestart = document.getElementById('btnPauseRestart');
       const btnPlayAgain = document.getElementById('btnPlayAgain');
-      const playerFirstNameInput = document.getElementById('playerFirstNameInput');
-      const playerLastNameInput = document.getElementById('playerLastNameInput');
-      const endPlayerFirstNameInput = document.getElementById('endPlayerFirstNameInput');
-      const endPlayerLastNameInput = document.getElementById('endPlayerLastNameInput');
-      const startNameError = document.getElementById('startNameError');
-      const endNameError = document.getElementById('endNameError');
+      const playerNameInput = document.getElementById('playerNameInput');
+      const endPlayerNameInput = document.getElementById('endPlayerNameInput');
       const startLeaderboard = document.getElementById('startLeaderboard');
       const endLeaderboard = document.getElementById('endLeaderboard');
 
@@ -820,10 +773,25 @@
       const GRAVITY = 2350;
       const JUMP_VELOCITY = -790;
       const DOUBLE_JUMP_VELOCITY = -690;
-      const STORAGE_KEY = 'riabel_machu_picchu_scores_v1';
+      const STORAGE_KEY = 'riabel_machu_picchu_local_scores_v2';
       const LEGACY_GH_KEY = 'riabel_machu_picchu_gh_v1';
-      const PLAYER_PROFILE_KEY = 'riabel_machu_picchu_player_v1';
       const MAX_CORN_CHARGE_SEC = 2.0;
+
+      const DEFAULT_LLAMA_NAMES = [
+        'Llama Juana',
+        'Llama Rigoberta',
+        'Llama Catalina',
+        'Llama Romelina',
+        'Llama Gertrudis',
+        'Llama Francisca',
+        'Llama Rodolfina',
+        'Llama Jacinta',
+        'Llama Josefina',
+        'Llama Virginia',
+        'Llama Ernestina'
+      ];
+
+      const defaultPlayerName = DEFAULT_LLAMA_NAMES[Math.floor(Math.random() * DEFAULT_LLAMA_NAMES.length)];
 
       let soundEnabled = true;
       let musicEnabled = true;
@@ -1091,77 +1059,16 @@
         playTone(125, 0.25, 'sawtooth', 0.1, 0.08);
       }
 
-      function loadSavedProfile() {
-        try {
-          const parsed = JSON.parse(localStorage.getItem(PLAYER_PROFILE_KEY) || '{}');
-          return {
-            first: typeof parsed.first === 'string' ? parsed.first.trim().slice(0, 20) : '',
-            last: typeof parsed.last === 'string' ? parsed.last.trim().slice(0, 20) : ''
-          };
-        } catch (_) {
-          return { first: '', last: '' };
-        }
-      }
-
-      function savePlayerProfile(first, last) {
-        try {
-          localStorage.setItem(PLAYER_PROFILE_KEY, JSON.stringify({ first, last }));
-        } catch (_) {}
-      }
-
-      function getCurrentNameParts() {
-        const first = (playerFirstNameInput.value || endPlayerFirstNameInput.value || '').trim().slice(0, 20);
-        const last = (playerLastNameInput.value || endPlayerLastNameInput.value || '').trim().slice(0, 20);
-        return { first, last };
-      }
-
       function getCurrentPlayerName() {
-        const { first, last } = getCurrentNameParts();
-        const combined = `${first} ${last}`.trim();
-        return combined ? combined.slice(0, 42) : 'Riabel';
+        const raw = (playerNameInput.value || endPlayerNameInput.value || '').trim();
+        return raw ? raw.slice(0, 25) : defaultPlayerName;
       }
 
-      function clearNameErrors() {
-        startNameError.textContent = '';
-        endNameError.textContent = '';
-        [playerFirstNameInput, playerLastNameInput, endPlayerFirstNameInput, endPlayerLastNameInput].forEach((el) => {
-          el.classList.remove('input-error');
-        });
-      }
-
-      function syncPlayerNameInputs(first, last) {
-        const cleanFirst = (first || '').slice(0, 20);
-        const cleanLast = (last || '').slice(0, 20);
-        if (playerFirstNameInput.value !== cleanFirst) playerFirstNameInput.value = cleanFirst;
-        if (endPlayerFirstNameInput.value !== cleanFirst) endPlayerFirstNameInput.value = cleanFirst;
-        if (playerLastNameInput.value !== cleanLast) playerLastNameInput.value = cleanLast;
-        if (endPlayerLastNameInput.value !== cleanLast) endPlayerLastNameInput.value = cleanLast;
-        const full = `${cleanFirst.trim()} ${cleanLast.trim()}`.trim();
-        hudPlayer.textContent = full || 'Riabel';
-        if (cleanFirst.trim() && cleanLast.trim()) {
-          savePlayerProfile(cleanFirst.trim(), cleanLast.trim());
-        }
-      }
-
-      function validatePlayerIdentity(fromOverlay = 'start') {
-        const firstEl = fromOverlay === 'end' ? endPlayerFirstNameInput : playerFirstNameInput;
-        const lastEl = fromOverlay === 'end' ? endPlayerLastNameInput : playerLastNameInput;
-        const errEl = fromOverlay === 'end' ? endNameError : startNameError;
-
-        const first = firstEl.value.trim();
-        const last = lastEl.value.trim();
-        clearNameErrors();
-
-        if (!first || !last) {
-          if (!first) firstEl.classList.add('input-error');
-          if (!last) lastEl.classList.add('input-error');
-          errEl.textContent = 'Por favor escribe tu nombre y tu apellido para comenzar.';
-          (!first ? firstEl : lastEl).focus();
-          return false;
-        }
-
-        syncPlayerNameInputs(first, last);
-        return true;
+      function syncPlayerNameInputs(name) {
+        const clean = (name || '').slice(0, 25);
+        if (playerNameInput.value !== clean) playerNameInput.value = clean;
+        if (endPlayerNameInput.value !== clean) endPlayerNameInput.value = clean;
+        hudPlayer.textContent = clean.trim() || defaultPlayerName;
       }
 
       function loadScores() {
@@ -1191,32 +1098,15 @@
         updateBestHud();
       }
 
-      async function loadRemoteScoresSilently() {
-        try {
-          const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(REPO_CONFIG.owner)}/${encodeURIComponent(REPO_CONFIG.repo)}/${encodeURIComponent(REPO_CONFIG.branch)}/${REPO_CONFIG.path}?t=${Date.now()}`;
-          const res = await fetch(rawUrl, { cache: 'no-store' });
-          if (!res.ok) return;
-          const data = await res.json();
-          if (Array.isArray(data)) {
-            mergeScores(data);
-          }
-        } catch (_) {}
-      }
-
       async function pushScoreSilently(entry) {
+        // Envía silenciosamente el puntaje a GitHub (si bridgeUrl está configurado), sin mostrar puntajes globales en pantalla
         if (REPO_CONFIG.bridgeUrl && REPO_CONFIG.bridgeUrl.trim()) {
           try {
-            const res = await fetch(REPO_CONFIG.bridgeUrl.trim(), {
+            await fetch(REPO_CONFIG.bridgeUrl.trim(), {
               method: 'POST',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
               body: JSON.stringify(entry)
             });
-            if (res.ok) {
-              const payload = await res.json().catch(() => null);
-              if (payload && Array.isArray(payload.scores)) {
-                mergeScores(payload.scores);
-              }
-            }
           } catch (_) {}
           return;
         }
@@ -1258,7 +1148,7 @@
           };
           if (sha) body.sha = sha;
 
-          const putRes = await fetch(apiUrl, {
+          await fetch(apiUrl, {
             method: 'PUT',
             headers: {
               'Authorization': `Bearer ${savedCfg.token}`,
@@ -1267,9 +1157,6 @@
             },
             body: JSON.stringify(body)
           });
-          if (putRes.ok) {
-            mergeScores(merged);
-          }
         } catch (_) {}
       }
 
@@ -1278,7 +1165,7 @@
         const dateStr = now.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
         const entry = {
           id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-          name: (name || 'Riabel').trim().slice(0, 42) || 'Riabel',
+          name: (name || defaultPlayerName).trim().slice(0, 25) || defaultPlayerName,
           score: Math.round(scoreVal),
           meters: Math.min(GOAL_METERS, Math.round(meters)),
           won: Boolean(won),
@@ -1489,9 +1376,8 @@
           document.activeElement.blur();
         }
         cancelCornCharge();
-        clearNameErrors();
-        const { first, last } = getCurrentNameParts();
-        syncPlayerNameInputs(first, last);
+        const activeName = getCurrentPlayerName();
+        syncPlayerNameInputs(activeName);
 
         speed = 355;
         distanceMeters = 0;
@@ -3057,10 +2943,7 @@
         if (tag === 'INPUT' || tag === 'TEXTAREA') {
           if (e.code === 'Enter' && (state === 'menu' || state === 'gameover' || state === 'victory')) {
             e.preventDefault();
-            const overlayType = state === 'menu' ? 'start' : 'end';
-            if (validatePlayerIdentity(overlayType)) {
-              resetGame(true);
-            }
+            resetGame(true);
           }
           return;
         }
@@ -3190,47 +3073,25 @@
 
       btnRestart.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (state === 'menu') {
-          if (validatePlayerIdentity('start')) resetGame(true);
-        } else {
-          resetGame(true);
-        }
+        resetGame(true);
       });
 
       btnStart.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (validatePlayerIdentity('start')) {
-          resetGame(true);
-        }
+        resetGame(true);
       });
 
       btnPlayAgain.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (validatePlayerIdentity('end')) {
-          resetGame(true);
-        }
+        resetGame(true);
       });
 
-      const onStartNameChange = () => {
-        clearNameErrors();
-        syncPlayerNameInputs(playerFirstNameInput.value, playerLastNameInput.value);
-      };
+      playerNameInput.addEventListener('input', () => syncPlayerNameInputs(playerNameInput.value));
+      endPlayerNameInput.addEventListener('input', () => syncPlayerNameInputs(endPlayerNameInput.value));
 
-      const onEndNameChange = () => {
-        clearNameErrors();
-        syncPlayerNameInputs(endPlayerFirstNameInput.value, endPlayerLastNameInput.value);
-      };
-
-      playerFirstNameInput.addEventListener('input', onStartNameChange);
-      playerLastNameInput.addEventListener('input', onStartNameChange);
-      endPlayerFirstNameInput.addEventListener('input', onEndNameChange);
-      endPlayerLastNameInput.addEventListener('input', onEndNameChange);
-
-      const savedProfile = loadSavedProfile();
-      syncPlayerNameInputs(savedProfile.first, savedProfile.last);
+      syncPlayerNameInputs(defaultPlayerName);
       renderLeaderboards();
       updateBestHud();
-      loadRemoteScoresSilently();
       resetGame(false);
       requestAnimationFrame(loop);
     })();

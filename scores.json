@@ -56,6 +56,14 @@
     "date": "22 dic"
   },
   {
+    "id": "1798002510902_iir4w",
+    "name": "1 1",
+    "score": 16884,
+    "meters": 1188,
+    "won": false,
+    "date": "23 dic"
+  },
+  {
     "id": "1798002223093_o8ffa",
     "name": "1 1",
     "score": 16696,
@@ -150,13 +158,5 @@
     "meters": 87,
     "won": false,
     "date": "23 dic"
-  },
-  {
-    "id": "1797968228536_0hblv",
-    "name": "Mario Ortega",
-    "score": 861,
-    "meters": 86,
-    "won": false,
-    "date": "22 dic"
   }
 ]

@@ -32,6 +32,14 @@
     "date": "23 dic"
   },
   {
+    "id": "1798002619296_lav70",
+    "name": "1 1",
+    "score": 28201,
+    "meters": 1500,
+    "won": true,
+    "date": "23 dic"
+  },
+  {
     "id": "1798002172110_2hjh2",
     "name": "1 1",
     "score": 28001,
@@ -150,13 +158,5 @@
     "meters": 159,
     "won": false,
     "date": "23 dic"
-  },
-  {
-    "id": "1797981443642_clsr4",
-    "name": "Mario O",
-    "score": 1450,
-    "meters": 135,
-    "won": false,
-    "date": "22 dic"
   }
 ]

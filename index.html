@@ -714,7 +714,8 @@
         repo: 'llama-machu-picchu',
         path: 'scores.json',
         branch: 'main',
-        // Si configuraste Google Apps Script, pega aquí su URL entre comillas:
+        // IMPORTANTE: Pega aquí la URL /exec de tu Google Apps Script entre comillas
+        // para que CADA jugador guarde su puntaje automáticamente en scores.json:
         bridgeUrl: ''
       };
 
@@ -1098,22 +1099,63 @@
         updateBestHud();
       }
 
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let binary = '';
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary);
+      }
+
+      function base64ToUtf8(b64) {
+        const binary = atob(b64.replace(/\s/g, ''));
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return new TextDecoder().decode(bytes);
+      }
+
       async function pushScoreSilently(entry) {
-        // Envía silenciosamente el puntaje a GitHub (si bridgeUrl está configurado), sin mostrar puntajes globales en pantalla
-        if (REPO_CONFIG.bridgeUrl && REPO_CONFIG.bridgeUrl.trim()) {
+        // Envía silenciosamente el puntaje a scores.json en GitHub sin mostrar puntajes globales al jugador
+        const payloadText = JSON.stringify(entry);
+        const bridge = (REPO_CONFIG.bridgeUrl || '').trim();
+
+        if (bridge) {
+          let sent = false;
           try {
-            await fetch(REPO_CONFIG.bridgeUrl.trim(), {
+            // mode: 'no-cors' + text/plain evita preflight CORS y fallos en la redirección 302 de Google Apps Script
+            await fetch(bridge, {
               method: 'POST',
+              mode: 'no-cors',
+              keepalive: true,
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify(entry)
+              body: payloadText
             });
-          } catch (_) {}
+            sent = true;
+          } catch (err) {
+            if (typeof console !== 'undefined') console.warn('[scores] fetch falló, probando sendBeacon:', err);
+          }
+
+          if (!sent && navigator.sendBeacon) {
+            try {
+              const blob = new Blob([payloadText], { type: 'text/plain;charset=utf-8' });
+              navigator.sendBeacon(bridge, blob);
+            } catch (_) {}
+          }
           return;
         }
 
+        // Respaldo si este navegador aún tiene un token guardado localmente (solo funciona en ese navegador)
         try {
           const savedCfg = JSON.parse(localStorage.getItem(LEGACY_GH_KEY) || '{}');
-          if (!savedCfg.token) return;
+          if (!savedCfg.token) {
+            if (typeof console !== 'undefined') {
+              console.info('[scores] Guardado solo local: falta pegar la URL de Google Apps Script en REPO_CONFIG.bridgeUrl.');
+            }
+            return;
+          }
           const owner = savedCfg.owner || REPO_CONFIG.owner;
           const repo = savedCfg.repo || REPO_CONFIG.repo;
           const path = (savedCfg.path || REPO_CONFIG.path).replace(/^\/+/, '');
@@ -1132,24 +1174,25 @@
           if (getRes.ok) {
             const data = await getRes.json();
             sha = data.sha || null;
-            const decoded = decodeURIComponent(escape(atob((data.content || '').replace(/\n/g, ''))));
+            const decoded = base64ToUtf8(data.content || '');
             const parsed = JSON.parse(decoded);
             if (Array.isArray(parsed)) existingScores = parsed;
           }
 
           const merged = [...existingScores, entry]
             .sort((a, b) => b.score - a.score || b.meters - a.meters)
-            .slice(0, 20);
+            .slice(0, 200);
 
           const body = {
             message: `Puntaje: ${entry.name} (${entry.score} pts)`,
-            content: btoa(unescape(encodeURIComponent(JSON.stringify(merged, null, 2)))),
+            content: utf8ToBase64(JSON.stringify(merged, null, 2)),
             branch
           };
           if (sha) body.sha = sha;
 
           await fetch(apiUrl, {
             method: 'PUT',
+            keepalive: true,
             headers: {
               'Authorization': `Bearer ${savedCfg.token}`,
               'Accept': 'application/vnd.github+json',
@@ -1157,7 +1200,9 @@
             },
             body: JSON.stringify(body)
           });
-        } catch (_) {}
+        } catch (err) {
+          if (typeof console !== 'undefined') console.warn('[scores] Error al guardar en GitHub:', err);
+        }
       }
 
       function saveScoreEntry(name, scoreVal, meters, won) {
